@@ -12,7 +12,7 @@ export default function Navbar() {
 
             {/* Navigation Links */}
             <div className="flex items-center gap-6 text-sm md:text-base text-gray-700 dark:text-gray-300">
-                <a href="#pricing" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200">
+                <a href="/pricing" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200">
                     Pricing
                 </a>
                 <a href="#register" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200">

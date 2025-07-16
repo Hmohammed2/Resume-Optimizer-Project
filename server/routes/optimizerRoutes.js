@@ -70,13 +70,14 @@ Respond in this format:
             throw new Error("OpenAI response missing choices or content.");
         }
 
-        const [_, optimizedResume, __, coverLetter] =
-            responseText.split(/\*\*Optimized Resume\*\*|\*\*Cover Letter\*\*/);
+        const optimizedResumeMatch = responseText.match(/\*\*Optimized Resume\*\*\s*([\s\S]*?)\s*\*\*Cover Letter\*\*/);
+        const coverLetterMatch = responseText.match(/\*\*Cover Letter\*\*\s*([\s\S]*)/);
 
-        res.json({
-            optimizedResume: optimizedResume?.trim() || "Resume could not be generated.",
-            coverLetter: coverLetter?.trim() || "Cover letter could not be generated.",
-        });
+        const optimizedResume = optimizedResumeMatch?.[1]?.trim() || "Resume could not be generated.";
+        const coverLetter = coverLetterMatch?.[1]?.trim() || "Cover letter could not be generated.";
+        
+        res.json({ optimizedResume, coverLetter });
+
     } catch (err) {
         logger.error(`OpenAI Error: ${err.message}`);
         res.status(500).json({
