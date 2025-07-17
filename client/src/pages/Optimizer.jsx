@@ -1,111 +1,327 @@
 // App.jsx
 import { useState } from "react";
+import { useAlert } from "../components/contexts/AlertContext";
 
 // Spinner Component
 function Spinner() {
-  return (
-    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-  );
+    return (
+        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+    );
 }
 
 export default function Optimizer() {
-  const [resume, setResume] = useState("");
-  const [jobDescription, setJobDescription] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [output, setOutput] = useState(null);
-  const [darkMode, setDarkMode] = useState(false);
+    const [resume, setResume] = useState("");
+    const [jobDescription, setJobDescription] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [output, setOutput] = useState(null);
+    const [error, setError] = useState(null)
+    const { showAlert } = useAlert()
 
-  const handleGenerate = async () => {
-    setLoading(true);
-    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/optimize/create`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ resume, jobDescription }),
-    });
-    const data = await res.json();
-    setOutput(data);
-    setLoading(false);
-  };
+    const BACKEND = import.meta.env.VITE_BACKEND_URL;
 
-  return (
-    <div className={`${darkMode ? "dark" : ""}`}>
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 px-4 py-8 text-gray-900 dark:text-gray-100 transition-colors">
-        <div className="max-w-4xl mx-auto space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 text-center">
-            Paste your resume and job description to get a tailored optimization.
-          </p>
+    // 1) Upload .docx and parse into text
+    const handleFileUpload = async (e) => {
+        setError(null);
+        const file = e.target.files[0];
+        if (!file) return;
+        const form = new FormData();
+        form.append("resume", file);
 
-          {/* Inputs */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block font-semibold mb-1">Your Resume</label>
-              <textarea
-                className="w-full p-3 border dark:border-gray-700 rounded-lg shadow-sm bg-white dark:bg-gray-800 text-sm h-52 resize-none"
-                placeholder="Paste your resume here..."
-                value={resume}
-                onChange={(e) => setResume(e.target.value)}
-              />
-            </div>
+        try {
+            setLoading(true);
+            const res = await fetch(`${BACKEND}/api/optimize/import`, {
+                method: "POST",
+                body: form,
+            });
+            if (!res.ok) {
+                const err = await res.json();
+                throw new Error(err.error || "Upload failed");
+            }
+            const { text } = await res.json();
+            setResume(text);
+        } catch (err) {
+            console.error(err);
+            showAlert(`${err.message}`, "error")
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
 
-            <div>
-              <label className="block font-semibold mb-1">Job Description</label>
-              <textarea
-                className="w-full p-3 border dark:border-gray-700 rounded-lg shadow-sm bg-white dark:bg-gray-800 text-sm h-52 resize-none"
-                placeholder="Paste the job description here..."
-                value={jobDescription}
-                onChange={(e) => setJobDescription(e.target.value)}
-              />
-            </div>
-          </div>
+    // 2) Generate optimized resume + cover letter
+    const handleGenerate = async () => {
+        setError(null);
+        try {
+            setLoading(true);
 
-          {/* Generate Button */}
-          <div className="text-center">
-            <button
-              onClick={handleGenerate}
-              disabled={loading || !resume || !jobDescription}
-              className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
-            >
-              {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <Spinner /> Generating...
-                </span>
-              ) : (
-                "Generate Optimized Resume"
-              )}
-            </button>
-          </div>
+            const res = await fetch(`${BACKEND}/api/optimize/create`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ resume, jobDescription }),
+            });
 
-          {/* Output */}
-          {output && (
-            <div className="space-y-8 mt-10">
-              <div>
-                <h2 className="text-xl font-bold mb-2">Optimized Resume</h2>
-                <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border dark:border-gray-700 shadow-sm whitespace-pre-wrap text-sm">
-                  {output.optimizedResume}
+            if (!res.ok) {
+                const err = await res.json();
+                throw new Error(err.error || "Generation failed");
+            }
+
+            // we now get a JSON blob matching OptimizationResult
+            const data = /** @type {OptimizationResult} */(await res.json());
+            setOutput(data);
+        } catch (err) {
+            console.error(err);
+            showAlert(err.message, "error");
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // 3) Download PDF
+    const downloadResumePDF = async () => {
+        setError(null);
+        try {
+            const res = await fetch(`${BACKEND}/api/optimize/export/pdfResume`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(output),
+            });
+            if (!res.ok) {
+                const err = await res.text();
+                throw new Error(err || "PDF export failed");
+            }
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "optimized_resume.pdf";
+            a.click();
+            URL.revokeObjectURL(url);
+        } catch (err) {
+            console.error(err);
+            showAlert(`${err.message}`, "error")
+            setError(err.message);
+        }
+    };
+
+    // 3b) Download PDF (Cover Letter)
+    const downloadCoverPDF = async () => {
+        setError(null);
+        try {
+            const res = await fetch(`${BACKEND}/api/optimize/export/pdfCoverLetter`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(output),
+            });
+            if (!res.ok) {
+                const err = await res.text();
+                throw new Error(err || "Cover‑Letter PDF export failed");
+            }
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "optimized_cover_letter.pdf";
+            a.click();
+            URL.revokeObjectURL(url);
+        } catch (err) {
+            console.error(err);
+            showAlert(`${err.message}`, "error");
+            setError(err.message);
+        }
+    };
+
+    // 4) Download DOCX
+    const downloadDOCX = async () => {
+        setError(null);
+        try {
+            const res = await fetch(`${BACKEND}/api/optimize/exportdocx`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(output),
+            });
+            if (!res.ok) {
+                const err = await res.text();
+                throw new Error(err || "DOCX export failed");
+            }
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "optimized_resume.docx";
+            a.click();
+            URL.revokeObjectURL(url);
+        } catch (err) {
+            console.error(err);
+            showAlert(`${err.message}`, "error")
+            setError(err.message);
+        }
+    };
+
+    return (
+        <>
+            <div className="min-h-screen dark:bg-gray-900 px-4 py-8 text-gray-900 dark:text-gray-100 transition-colors">
+                <div className="max-w-4xl mx-auto space-y-6">
+                    {error && (
+                        <div className="p-3 bg-red-100 text-red-800 rounded">
+                            ⚠️ {error}
+                        </div>
+                    )}
+                    <p className="text-gray-600 dark:text-gray-400 text-center">
+                        Paste your resume (Or import document) and job description to get a tailored optimization.
+                    </p>
+
+                    {/* Import DOCX */}
+                    <div className="text-center">
+                        <label className="cursor-pointer inline-block px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded">
+                            Import .docx Resume
+                            <input
+                                type="file"
+                                accept=".docx"
+                                onChange={handleFileUpload}
+                                className="hidden"
+                            />
+                        </label>
+                    </div>
+
+                    {/* Inputs */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label className="block font-semibold mb-1">Your Resume</label>
+                            <textarea
+                                className="w-full p-3 border dark:border-gray-700 rounded-lg shadow-sm bg-white dark:bg-gray-800 text-sm h-52 resize-none"
+                                placeholder="Paste your resume here..."
+                                value={resume}
+                                onChange={(e) => setResume(e.target.value)}
+                            />
+                        </div>
+
+                        <div>
+                            <label className="block font-semibold mb-1">Job Description</label>
+                            <textarea
+                                className="w-full p-3 border dark:border-gray-700 rounded-lg shadow-sm bg-white dark:bg-gray-800 text-sm h-52 resize-none"
+                                placeholder="Paste the job description here..."
+                                value={jobDescription}
+                                onChange={(e) => setJobDescription(e.target.value)}
+                            />
+                        </div>
+                    </div>
+
+                    {/* Generate Button */}
+                    <div className="text-center">
+                        <button
+                            onClick={handleGenerate}
+                            disabled={loading || !resume || !jobDescription}
+                            className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
+                        >
+                            {loading ? (
+                                <span className="flex items-center justify-center gap-2">
+                                    <Spinner /> Generating...
+                                </span>
+                            ) : (
+                                "Generate Optimized Resume"
+                            )}
+                        </button>
+                    </div>
+
+                    {/* Output */}
+                    {output && (
+                        <div className="space-y-8 mt-10">
+                            {/* Contact & Summary */}
+                            <div className="bg-white dark:bg-gray-800 p-4 rounded shadow-sm text-sm">
+                                <h1 className="text-2xl font-bold">{output.Contact}</h1>
+                                <p className="mt-2">{output.ProfessionalSummary}</p>
+                            </div>
+
+                            {/* Experience */}
+                            <section>
+                                <h2 className="text-xl font-bold mb-2">Experience</h2>
+                                {output.Experience.map((exp, i) => (
+                                    <div key={i} className="mb-4">
+                                        <p className="font-semibold">
+                                            {exp.title} @ {exp.company} <span className="text-gray-500">({exp.dates})</span>
+                                        </p>
+                                        <ul className="list-disc list-inside">
+                                            {exp.bullets.map((b, j) => (
+                                                <li key={j}>{b}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                ))}
+                            </section>
+
+                            {/* Education */}
+                            <section>
+                                <h2 className="text-xl font-bold mb-2">Education</h2>
+                                {output.Education.map((edu, i) => (
+                                    <p key={i} className="mb-2">
+                                        <strong>{edu.degree}</strong>, {edu.institution} <span className="text-gray-500">({edu.dates})</span>
+                                    </p>
+                                ))}
+                            </section>
+
+                            {/* Skills & Certs */}
+                            <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <h2 className="text-xl font-bold mb-2">Skills</h2>
+                                    <ul className="list-disc list-inside">
+                                        {output.Skills.map((s, i) => (
+                                            <li key={i}>{s}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h2 className="text-xl font-bold mb-2">Certifications</h2>
+                                    <ul className="list-disc list-inside">
+                                        {output.Certifications.length
+                                            ? output.Certifications.map((c, i) => <li key={i}>{c}</li>)
+                                            : <li>None</li>
+                                        }
+                                    </ul>
+                                </div>
+                            </section>
+
+                            <div>
+                                <h2 className="text-xl font-bold mb-2">Cover Letter</h2>
+                                <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border dark:border-gray-700 shadow-sm whitespace-pre-wrap text-sm">
+                                    {output.CoverLetter}
+                                </div>
+                            </div>
+
+                            <div className="flex gap-2">
+                                <button
+                                    onClick={() => navigator.clipboard.writeText(
+                                        output.optimizedResume + "\n\n" + output.coverLetter
+                                    )}
+                                    className="px-4 py-2 bg-gray-100 dark:bg-gray-700 border rounded hover:bg-gray-200 dark:hover:bg-gray-600"
+                                >
+                                    Copy All
+                                </button>
+                                <button
+                                    onClick={downloadResumePDF}
+                                    className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+                                >
+                                    Download Resume PDF
+                                </button>
+                                <button
+                                    onClick={downloadCoverPDF}
+                                    className="px-4 py-2 bg-yellow-600 text-white rounded hover:bg-yellow-700"
+                                >
+                                    Download Cover Letter PDF
+                                </button>
+                                <button
+                                    onClick={downloadDOCX}
+                                    className="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700"
+                                >
+                                    Download DOCX
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </div>
-              </div>
-
-              <div>
-                <h2 className="text-xl font-bold mb-2">Cover Letter</h2>
-                <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border dark:border-gray-700 shadow-sm whitespace-pre-wrap text-sm">
-                  {output.coverLetter}
-                </div>
-              </div>
-
-              <div className="flex gap-4">
-                <button className="px-4 py-2 bg-gray-100 dark:bg-gray-700 border rounded hover:bg-gray-200 dark:hover:bg-gray-600">
-                  Copy All
-                </button>
-                <button className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
-                  Download PDF
-                </button>
-              </div>
             </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
+        </>
+    );
 }
 
 

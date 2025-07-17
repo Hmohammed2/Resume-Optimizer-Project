@@ -1,9 +1,6 @@
 const dotenv = require('dotenv')
 const express = require("express");
 const cors = require("cors");
-const mongoSanitize = require('express-mongo-sanitize')
-const xss = require('xss-clean');
-const hpp = require('hpp');
 const cookieParser = require('cookie-parser')
 const logger = require('./logger')
 
@@ -35,9 +32,6 @@ const app = express();
 
 app.use(cors(corsOptions));
 app.use(cookieParser())
-// app.use(mongoSanitize())
-// app.use(xss());
-// app.use(hpp());
 
 app.use("/api/optimize", optimizerRoutes);
 

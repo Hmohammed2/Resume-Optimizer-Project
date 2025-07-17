@@ -46,84 +46,56 @@ const Pricing = () => {
     const plans = [
         {
             name: "Free",
-            description: "For individuals exploring halal marriage with basic access.",
+            description: "Ideal for job seekers who want to try resume optimization with limited access.",
             price: 0,
             features: [
-                "Create a basic profile",
-                "Browse matches daily",
-                "Send and receive matches",
+                "Optimize 3 resumes per month",
+                "Basic AI suggestions",
+                "Access to resume templates"
             ],
             bgColor: "bg-gray-800",
             hoverColor: "hover:bg-gray-700",
             textColor: "text-white",
             border: "",
-            actionText: "Join for Free",
+            actionText: "Start for Free",
             subscriptionType: "free",
         },
         {
-            name: "Gold",
-            description: "Perfect for those beginning their halal marriage journey — with full profiles and unlimited connections.",
-            price: 9.99,
-            features: [, ,
-                "All the features of free",
-                "In-app chat with approved matches",
-                "Can access full match profiles",
+            name: "Pro",
+            description: "For professionals looking to fully optimize their resumes and stand out in job applications.",
+            price: 5.99,
+            features: [
+                "Unlimited resume optimizations",
+                "Tailored cover letter generation",
+                "Download optimized resumes as PDF",
+                "Priority access to new AI features"
             ],
             bgColor: "bg-[#D4AF37]",
             hoverColor: "hover:bg-[#B8962E]",
             textColor: "text-white",
             border: "border-2 border-[#D4AF37]",
-            actionText: "Go Gold",
-            subscriptionType: "gold",
-        },
-        {
-            name: "Platinum",
-            description: "Designed for highly committed individuals seeking tailored matches with advanced tools and full Library access.",
-            price: 14.99,
-            features: [
-                "All Gold Features",
-                "Detailed compatibility filters",
-                "Full Nikkah Library Access"
-            ],
-            bgColor: "bg-[#C0C0C0]",
-            hoverColor: "hover:bg-[#D1D0CE]",
-            textColor: "text-white",
-            border: "border-2 border-[#C0C0C0]",
-            actionText: "Go Platinum",
-            subscriptionType: "platinum",
+            actionText: "Upgrade to Pro",
+            subscriptionType: "Pro",
         },
     ];
 
     const benefitList = [
-        "Send and Receive Match requests",
-        "Rate limit (Requests)",
-        "In-App Chat",
-        "Nikah Resource Library",
-        "Advanced match filters",
+        "Monthly Resume Optimizations",
+        "Daily Request Limit",
+        "Download Resume (PDF/DOCX)"
     ];
 
     const benefitsData = {
-        "Standard": [
-            "3 Monthly Requests",
-            "1 request per minute",
-            "No",
-            "No",
-            "No",
+        "Free": [
+            "3 per month",
+            "1 per day",
+            "Not available",
         ],
-        "Gold": [
+        "Pro": [
             "Unlimited",
-            "10 requests per minute",
-            "Yes",
-            "No",
-            "No",
-        ],
-        "Platinum": [
-            "Unlimited",
-            "20 requests per minute",
-            "Yes",
-            "Full Access",
-            "Yes",
-        ],
+            "Up to 20 per day",
+            "Available",
+        ]
     };
 
     const faqs = [
@@ -141,7 +113,7 @@ const Pricing = () => {
         },
         {
             question: "How is support provided?",
-            answer: "Support is provided based on your plan. Free users have access to community support, while Premium users have email support with faster response times.",
+            answer: "Support is provided based on your plan. Free users have access to community support, while Pro users have email support with faster response times.",
         },
     ];
 
@@ -155,8 +127,7 @@ const Pricing = () => {
         <main className="min-h-screen overflow-y-auto">
             <div className="flex flex-col items-center justify-start p-6 theme-bg">
                 {/* Plans */}
-                <div className={`grid grid-cols-1 md:grid-cols-2 ${user ? "lg:grid-cols-2" : "lg:grid-cols-3"
-                    } gap-6 max-w-7xl mb-10`}>
+                <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 max-w-7xl mb-10`}>
                     {plans.filter(plan => !(user && plan.subscriptionType === "free"))
                         .map((plan, index) => (
                             <div
