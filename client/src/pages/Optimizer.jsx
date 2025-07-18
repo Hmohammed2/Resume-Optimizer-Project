@@ -1,6 +1,8 @@
 // App.jsx
 import { useState } from "react";
 import { useAlert } from "../components/contexts/AlertContext";
+import { FileText } from "lucide-react";
+import RegisterModal from "../components/RegisterModal";
 
 // Spinner Component
 function Spinner() {
@@ -15,6 +17,7 @@ export default function Optimizer() {
     const [loading, setLoading] = useState(false);
     const [output, setOutput] = useState(null);
     const [error, setError] = useState(null)
+    const [isRegisterOpen, setIsRegisterOpen] = useState(false)
     const { showAlert } = useAlert()
 
     const BACKEND = import.meta.env.VITE_BACKEND_URL;
@@ -160,21 +163,38 @@ export default function Optimizer() {
 
     return (
         <>
-            <div className="min-h-screen dark:bg-gray-900 px-4 py-8 text-gray-900 dark:text-gray-100 transition-colors">
+            <RegisterModal
+                isOpen={isRegisterOpen}
+                onClose={() => setIsRegisterOpen(false)}
+            />
+            {/* Hero Section */}
+            <section className="pt-20 pb-16 bg-gradient-to-r from-indigo-700 to-cyan-400 text-white text-center px-4">
+                <div className="max-w-3xl mx-auto space-y-6">
+                    <h1 className="text-3xl md:text-4xl font-bold">Optimize Your Resume with AI</h1>
+                    <p className="text-lg md:text-xl">
+                        Upload or paste your resume and job description to generate a tailored, ATS‑friendly resume and cover letter.
+                        <br />
+                        <strong>Your first download is free</strong> — sign up to access unlimited optimizations.
+                    </p>
+                    <button
+                        onClick={() => setIsRegisterOpen(true)}
+                        className="inline-block mt-4 px-6 py-3 bg-white text-blue-600 font-semibold rounded shadow hover:bg-gray-100">
+                        Get Started
+                    </button>
+                </div>
+            </section>
+            <div className="min-h-screen px-4 py-8 text-gray-900 transition-colors shadow-2xl">
                 <div className="max-w-4xl mx-auto space-y-6">
                     {error && (
                         <div className="p-3 bg-red-100 text-red-800 rounded">
                             ⚠️ {error}
                         </div>
                     )}
-                    <p className="text-gray-600 dark:text-gray-400 text-center">
-                        Paste your resume (Or import document) and job description to get a tailored optimization.
-                    </p>
 
                     {/* Import DOCX */}
                     <div className="text-center">
-                        <label className="cursor-pointer inline-block px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded">
-                            Import .docx Resume
+                        <label className="cursor-pointer inline-flex items-center transition gap-2 px-4 py-4 bg-red-500 hover:bg-red-800 rounded text-white border-2">
+                            <FileText size={18} /> Import Resume .docx
                             <input
                                 type="file"
                                 accept=".docx"

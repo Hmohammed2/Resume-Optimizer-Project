@@ -124,7 +124,7 @@ const Pricing = () => {
     };
 
     return (
-        <main className="min-h-screen overflow-y-auto">
+        <main className="pt-20 pb-16 min-h-screen overflow-y-auto">
             <div className="flex flex-col items-center justify-start p-6 theme-bg">
                 {/* Plans */}
                 <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 max-w-7xl mb-10`}>

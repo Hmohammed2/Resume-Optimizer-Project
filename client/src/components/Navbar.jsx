@@ -1,67 +1,159 @@
-import { useState } from "react";
-import { Menu, X } from "lucide-react"; // optional: install lucide-react for icons
+import { useState, useEffect } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { Menu, X } from "lucide-react";
+import { useAuth } from "../components/contexts/AuthContext";
+import LoginModal from "./LoginModal";
+import RegisterModal from "./RegisterModal";
 
 export default function Navbar() {
-  const [darkMode, setDarkMode] = useState(false);
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 30);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
 
   return (
-    <nav className="bg-white dark:bg-gray-900 shadow-md transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">
-            <a href="/">AI Resume Optimizer</a>
-          </h1>
+    <>
+      <LoginModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
+      <RegisterModal
+        isOpen={isRegisterOpen}
+        onClose={() => setIsRegisterOpen(false)}
+      />
+      <nav
+        className={`fixed top-0 w-full z-50 transition-all duration-300 ${
+          scrolled
+            ? "bg-white/80 backdrop-blur shadow"
+            : "bg-gradient-to-r from-indigo-700 to-cyan-400 text-white"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            {/* Logo */}
+            <button onClick={() => navigate("/")}>
+              <img
+                src="logo.webp"
+                alt="Logo"
+                className={`w-44 h-auto ${
+                  scrolled ? "brightness-100" : "brightness-200"
+                }`}
+              />
+            </button>
 
-          {/* Desktop Menu */}
-          <div className="hidden md:flex items-center gap-6 text-sm md:text-base text-gray-700 dark:text-gray-300">
-            <a href="/pricing" className="hover:text-blue-600 dark:hover:text-blue-400 transition">
-              Pricing
-            </a>
-            <a href="#register" className="hover:text-blue-600 dark:hover:text-blue-400 transition">
-              Register
-            </a>
-            <a href="#login" className="hover:text-blue-600 dark:hover:text-blue-400 transition">
-              Login
-            </a>
-            <button
-              onClick={() => setDarkMode(!darkMode)}
-              className="ml-4 flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+            {/* Desktop Menu */}
+            <div
+              className={`hidden md:flex items-center gap-6 text-sm md:text-base ${
+                scrolled ? "text-gray-700" : "text-white"
+              }`}
             >
-              {darkMode ? "☀️ Light Mode" : "🌙 Dark Mode"}
-            </button>
+              {user ? (
+                <>
+                  <Link to="/" className="hover:underline">
+                    Home
+                  </Link>
+                  <Link to="/profile" className="hover:underline">
+                    Profile
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="hover:underline focus:outline-none"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link to="/pricing" className="hover:underline">
+                    Pricing
+                  </Link>
+                  <button
+                    onClick={() => setIsRegisterOpen(true)}
+                    className="hover:underline focus:outline-none"
+                  >
+                    Register
+                  </button>
+                  <button
+                    onClick={() => setIsLoginOpen(true)}
+                    className="hover:underline focus:outline-none"
+                  >
+                    Login
+                  </button>
+                </>
+              )}
+            </div>
+
+            {/* Mobile Hamburger */}
+            <div className="md:hidden flex items-center">
+              <button
+                onClick={() => setMenuOpen(!menuOpen)}
+                className={`${scrolled ? "text-gray-700" : "text-white"}`}
+              >
+                {menuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            </div>
           </div>
 
-          {/* Mobile Hamburger Button */}
-          <div className="md:hidden flex items-center">
-            <button onClick={() => setMenuOpen(!menuOpen)} className="text-gray-700 dark:text-gray-300">
-              {menuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
+          {/* Mobile Menu */}
+          {menuOpen && (
+            <div className="md:hidden mt-2 space-y-2 pb-4">
+              {user ? (
+                <>
+                  <Link to="/" className="block hover:underline">
+                    Home
+                  </Link>
+                  <Link to="/profile" className="block hover:underline">
+                    Profile
+                  </Link>
+                  <button
+                    onClick={() => {
+                      handleLogout();
+                      setMenuOpen(false);
+                    }}
+                    className="block hover:underline w-full text-left"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link to="/pricing" className="block hover:underline">
+                    Pricing
+                  </Link>
+                  <button
+                    onClick={() => {
+                      setIsRegisterOpen(true);
+                      setMenuOpen(false);
+                    }}
+                    className="block hover:underline w-full text-left"
+                  >
+                    Register
+                  </button>
+                  <button
+                    onClick={() => {
+                      setIsLoginOpen(true);
+                      setMenuOpen(false);
+                    }}
+                    className="block hover:underline w-full text-left"
+                  >
+                    Login
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </div>
-
-        {/* Mobile Menu */}
-        {menuOpen && (
-          <div className="md:hidden mt-2 space-y-2 pb-4 text-gray-700 dark:text-gray-300">
-            <a href="/pricing" className="block hover:text-blue-600 dark:hover:text-blue-400 transition">
-              Pricing
-            </a>
-            <a href="#register" className="block hover:text-blue-600 dark:hover:text-blue-400 transition">
-              Register
-            </a>
-            <a href="#login" className="block hover:text-blue-600 dark:hover:text-blue-400 transition">
-              Login
-            </a>
-            <button
-              onClick={() => setDarkMode(!darkMode)}
-              className="w-full text-left px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition"
-            >
-              {darkMode ? "☀️ Light Mode" : "🌙 Dark Mode"}
-            </button>
-          </div>
-        )}
-      </div>
-    </nav>
+      </nav>
+    </>
   );
 }

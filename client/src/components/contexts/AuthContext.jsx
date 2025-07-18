@@ -252,7 +252,7 @@ export const AuthProvider = ({ children }) => {
  *
  * @function
  * @returns {{
- *   user: { userId: string, username: string, email: string, role: string } | null,
+ *   user: { userId: string, username: string } | null,
  *   login: Function,
  *   logout: Function,
  *   resetPassword: Function,

@@ -18,6 +18,8 @@ dotenv.config({ path: envFile });
 logger.info(`Loaded Environment: ${envFile}`)
 
 const optimizerRoutes = require('./routes/optimizerRoutes')
+const authRoutes = require('./routes/authRoutes')
+const paymentRoutes = require('./routes/paymentRoutes')
 
 const corsOptions = {
   origin: [process.env.BACKEND_URL, process.env.FRONTEND_URL],
@@ -30,10 +32,13 @@ const corsOptions = {
 const port = 7777;
 const app = express();
 
+app.set("trust proxy", true);
 app.use(cors(corsOptions));
 app.use(cookieParser())
 
 app.use("/api/optimize", optimizerRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/payments", paymentRoutes);
 
 app.listen(port, () => {
   logger.info(`Server listening at ${port}`);
