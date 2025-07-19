@@ -51,7 +51,8 @@ const Pricing = () => {
             features: [
                 "Optimize 3 resumes per month",
                 "Basic AI suggestions",
-                "Access to resume templates"
+                "Tailored cover letter generation",
+                "Download optimized resumes as PDF/Docx"
             ],
             bgColor: "bg-gray-800",
             hoverColor: "hover:bg-gray-700",
@@ -65,9 +66,7 @@ const Pricing = () => {
             description: "For professionals looking to fully optimize their resumes and stand out in job applications.",
             price: 5.99,
             features: [
-                "Unlimited resume optimizations",
-                "Tailored cover letter generation",
-                "Download optimized resumes as PDF",
+                "Optimize 50 resumes per month",
                 "Priority access to new AI features"
             ],
             bgColor: "bg-[#D4AF37]",
@@ -75,33 +74,30 @@ const Pricing = () => {
             textColor: "text-white",
             border: "border-2 border-[#D4AF37]",
             actionText: "Upgrade to Pro",
-            subscriptionType: "Pro",
+            subscriptionType: "pro",
         },
     ];
 
     const benefitList = [
         "Monthly Resume Optimizations",
-        "Daily Request Limit",
         "Download Resume (PDF/DOCX)"
     ];
 
     const benefitsData = {
         "Free": [
             "3 per month",
-            "1 per day",
             "Not available",
         ],
         "Pro": [
-            "Unlimited",
-            "Up to 20 per day",
+            "50 per month",
             "Available",
         ]
     };
 
     const faqs = [
         {
-            question: "Can I change my plan later?",
-            answer: "Yes, you can upgrade or downgrade your plan at any time from your account settings.",
+            question: "Can I cancel my plan?",
+            answer: "Yes, you can upgrade or cancel your plan at any time from your account settings.",
         },
         {
             question: "Are there any hidden fees?",
@@ -109,7 +105,7 @@ const Pricing = () => {
         },
         {
             question: "Do you offer refunds?",
-            answer: "No, refunds are not offered",
+            answer: "Refunds are offered by first contacting us to look into your claim",
         },
         {
             question: "How is support provided?",

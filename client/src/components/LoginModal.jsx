@@ -226,7 +226,7 @@ const LoginModal = ({ isOpen, onClose }) => {
 
                     <div className="flex justify-end">
                         <a
-                            href="/forgotten-password"
+                            href="/forgot-password"
                             className="text-sm text-indigo-700 hover:text-indigo-800 transition-colors duration-200"
                         >
                             Forgot Password?

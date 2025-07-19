@@ -4,7 +4,7 @@ services:
     build:
       context: "./server"
       dockerfile: Dockerfile
-    ports: 
+    ports:
       - "7777:7777"
     volumes:
       - ./server:/app/backend
@@ -19,7 +19,7 @@ services:
     build:
       context: "./client"
       dockerfile: Dockerfile
-    ports: 
+    ports:
       - "5173:5173"
     volumes:
       - ./client:/app/frontend
@@ -28,7 +28,7 @@ services:
   mongo:
     image: mongo:latest
     container_name: mongo-server
-    ports: 
+    ports:
       - "27017:27017"
     volumes:
       - ./mongo_data:/data/db
@@ -44,14 +44,14 @@ services:
       - ME_CONFIG_BASICAUTH_PASSWORD=password
     depends_on:
       - mongo
-  # stripe:
-  #   image: stripe/stripe-cli
-  #   container_name: stripe
-  #   command: ["listen", "--forward-to", "http://backend:7777/api/payments/webhook"]
-  #   volumes:
-  #     - stripe-cli-config:/root/.config/stripe
-  #   depends_on:
-  #     - backend
+  stripe:
+    image: stripe/stripe-cli
+    container_name: stripe
+    command: [ "listen", "--forward-to", "http://backend:7777/api/payments/webhook" ]
+    volumes:
+      - stripe-cli-config:/root/.config/stripe
+    depends_on:
+      - backend
 volumes:
   mongo-data:
-  # stripe-cli-config:
+  stripe-cli-config:

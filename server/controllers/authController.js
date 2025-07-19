@@ -22,7 +22,7 @@ const generateAccessToken = (payload) => {
 // @desc    Register new user
 // @route   POST /api/auth/register
 exports.register = async (req, res) => {
-  const { userName, firstName, lastName, email, password } = req.body;
+  const { firstName, lastName, email, password } = req.body;
   logger.debug(`POST /register – start; email: ${email}`);
   try {
     const lowerCaseEmail = email.trim().toLowerCase();
@@ -36,7 +36,7 @@ exports.register = async (req, res) => {
       return res.status(400).json({ message: 'Password must be at least 8 characters long and include uppercase, lowercase, a number, and a special character' });
     }
     const hashed = await bcrypt.hash(password, 10);
-    const user = await User.create({ userName, firstName, lastName, email: lowerCaseEmail, password: hashed });
+    const user = await User.create({ firstName, lastName, email: lowerCaseEmail, password: hashed });
     logger.info(`POST /register – success; userId: ${user._id}`);
     res.status(201).json({ message: 'User registered successfully' });
   } catch (err) {

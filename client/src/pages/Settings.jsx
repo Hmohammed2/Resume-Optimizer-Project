@@ -63,7 +63,7 @@ export default function Settings() {
         if (user) {
             setFormData(prev => ({
                 ...prev,
-                userName: user.userName || '',
+                userName: user.username || '',
                 email: user.email || '',
             }))
         }
@@ -73,14 +73,14 @@ export default function Settings() {
         const fetchUsage = async () => {
             try {
                 const res = await fetch(
-                    `${import.meta.env.VITE_BACKEND_URL}/api/user/usage`,
+                    `${import.meta.env.VITE_BACKEND_URL}/api/user/monthly/${user._id}`,
                     { credentials: 'include' }
                 );
                 const data = await res.json();
                 // data = { used: number, plan: 'free'|'pro' }
                 setUsage({
                     used: data.used,
-                    limit: data.plan === 'pro' ? 20 : 3
+                    limit: user?.subscription?.type === 'pro' ? 50 : 3
                 });
             } catch {
                 // handle error...
@@ -138,7 +138,7 @@ export default function Settings() {
     // Function to get password strength label and color
     const getPasswordStrengthInfo = () => {
         if (passwordStrength <= 2) return { label: 'Weak', color: 'red' };
-        if (passwordStrength === 3) return { label: 'Fair', color: 'orange' };
+        if (passwordStrength === 3) return { label: 'Fair', color: 'amber' };
         return { label: 'Strong', color: 'green' };
     };
 
@@ -171,14 +171,14 @@ export default function Settings() {
         }
 
         try {
-            const payload = { userName: formData.userName.trim() };
+            const payload = { username: formData.userName.trim() };
             if (formData.newPassword) {
                 payload.currentPassword = formData.currentPassword;
                 payload.newPassword = formData.newPassword;
             }
 
             const res = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/api/user/profile/${user._id}`,
+                `${import.meta.env.VITE_BACKEND_URL}/api/user/profile-change/${user._id}`,
                 {
                     method: 'PUT',
                     credentials: 'include',                      // send cookies
@@ -423,7 +423,7 @@ export default function Settings() {
                                         <span className="text-sm">Strength:</span>
                                         <span
                                             className={`inline-block w-3 h-3 rounded-full bg-${getPasswordStrengthInfo().color
-                                                }-500`}
+                                                }-700`}
                                         />
                                         <span className="text-sm font-medium">
                                             {getPasswordStrengthInfo().label}
@@ -498,7 +498,7 @@ export default function Settings() {
                                     <Mail /> Your Plan
                                 </h2>
                                 {/* … */}
-                                {['active', 'past_due'].includes(status) && user.subscription.customerId ? (
+                                {['active', 'past_due'].includes(status) ? (
                                     <button
                                         onClick={handleManageSubscription}
                                         className="bg-gradient-to-r from-indigo-700 to-cyan-400 text-white px-6 py-3 rounded-lg
@@ -604,7 +604,7 @@ export default function Settings() {
                 <SupportModal isOpen={feedbackModalOpen} onClose={() => setFeedbackModalOpen(false)} title="Send us Feedback">
                     <div className="space-y-4">
                         <textarea
-                            className="w-full border rounded-md p-2 min-h-[100px]"
+                            className="w-full border rounded-md p-2 min-h-[200px]"
                             placeholder="Write your feedback or message here..."
                             value={feedbackMessage}
                             onChange={e => setFeedbackMessage(e.target.value)}
@@ -612,7 +612,7 @@ export default function Settings() {
                         />
                         <button
                             onClick={handleSendFeedback}
-                            className="theme-btn px-6 py-2 rounded-full text-base font-semibold w-full"
+                            className="bg-green-600 hover:bg-green-800 text-white px-6 py-2 rounded-full text-base font-semibold w-full"
                             disabled={feedbackLoading}
                         >
                             {feedbackLoading ? 'Sending...' : 'Send'}

@@ -1,5 +1,5 @@
 // App.jsx
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAlert } from "../components/contexts/AlertContext";
 import { FileText } from "lucide-react";
 import RegisterModal from "../components/RegisterModal";
@@ -12,8 +12,10 @@ function Spinner() {
 }
 
 export default function Optimizer() {
-    const [resume, setResume] = useState("");
-    const [jobDescription, setJobDescription] = useState("");
+    const [resume, setResume] = useState(() => localStorage.getItem("resume") || "");
+    const [jobDescription, setJobDescription] = useState(
+        () => localStorage.getItem("jobDescription") || ""
+    );
     const [loading, setLoading] = useState(false);
     const [output, setOutput] = useState(null);
     const [error, setError] = useState(null)
@@ -22,17 +24,57 @@ export default function Optimizer() {
 
     const BACKEND = import.meta.env.VITE_BACKEND_URL;
 
+    // Keep refs to the timeouts so we can clear them
+    const resumeTimeout = useRef();
+    const jdTimeout = useRef();
+
+    // Debounce writing `resume` to localStorage
+    useEffect(() => {
+        clearTimeout(resumeTimeout.current);
+        resumeTimeout.current = setTimeout(() => {
+            localStorage.setItem("resume", resume);
+        }, 300);              // 300ms debounce window
+
+        return () => clearTimeout(resumeTimeout.current);
+    }, [resume]);
+
+    // Debounce writing `jobDescription` to localStorage
+    useEffect(() => {
+        clearTimeout(jdTimeout.current);
+        jdTimeout.current = setTimeout(() => {
+            localStorage.setItem("jobDescription", jobDescription);
+        }, 300);              // 300ms debounce window
+
+        return () => clearTimeout(jdTimeout.current);
+    }, [jobDescription]);
+
     // 1) Upload .docx and parse into text
     const handleFileUpload = async (e) => {
         setError(null);
         const file = e.target.files[0];
         if (!file) return;
+
+        // Check file type
+        if (file.type !== "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
+            showAlert("Invalid file type. Please upload a .docx file.", "error");
+            setError("Invalid file type. Please upload a .docx file.");
+            return;
+        }
+
+        // Check file size (example: 5MB limit)
+        if (file.size > 5 * 1024 * 1024) {
+            showAlert("File too large. Please upload a file smaller than 5MB.", "error");
+            setError("File too large. Please upload a file smaller than 5MB.");
+            return;
+        }
+
         const form = new FormData();
         form.append("resume", file);
 
         try {
             setLoading(true);
             const res = await fetch(`${BACKEND}/api/optimize/import`, {
+                credentials: "include",
                 method: "POST",
                 body: form,
             });
@@ -41,6 +83,12 @@ export default function Optimizer() {
                 throw new Error(err.error || "Upload failed");
             }
             const { text } = await res.json();
+
+            // Basic sanity check (too short to be a resume)
+            if (text.length < 100) {
+                throw new Error("The uploaded file doesn't seem to contain a valid resume.");
+            }
+
             setResume(text);
         } catch (err) {
             console.error(err);
@@ -54,11 +102,24 @@ export default function Optimizer() {
     // 2) Generate optimized resume + cover letter
     const handleGenerate = async () => {
         setError(null);
+        // Basic resume validation
+        if (resume.trim().length < 100) {
+            showAlert("Resume content is too short or invalid. Please upload a proper resume.", "error");
+            setError("Resume content is too short or invalid.");
+            return;
+        }
+
+        if (jobDescription.trim().length < 50) {
+            showAlert("Job description is too short or invalid.", "error");
+            setError("Job description is too short or invalid.");
+            return;
+        }
         try {
             setLoading(true);
 
             const res = await fetch(`${BACKEND}/api/optimize/create`, {
                 method: "POST",
+                credentials: "include",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ resume, jobDescription }),
             });
@@ -86,6 +147,7 @@ export default function Optimizer() {
         try {
             const res = await fetch(`${BACKEND}/api/optimize/export/pdfResume`, {
                 method: "POST",
+                credentials: "include",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(output),
             });
@@ -113,6 +175,7 @@ export default function Optimizer() {
         try {
             const res = await fetch(`${BACKEND}/api/optimize/export/pdfCoverLetter`, {
                 method: "POST",
+                credentials: "include",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(output),
             });
@@ -138,8 +201,9 @@ export default function Optimizer() {
     const downloadDOCX = async () => {
         setError(null);
         try {
-            const res = await fetch(`${BACKEND}/api/optimize/exportdocx`, {
+            const res = await fetch(`${BACKEND}/api/optimize/export/docx`, {
                 method: "POST",
+                credentials: "include",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(output),
             });
@@ -232,7 +296,7 @@ export default function Optimizer() {
                         <button
                             onClick={handleGenerate}
                             disabled={loading || !resume || !jobDescription}
-                            className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
+                            className="px-6 py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition disabled:opacity-50"
                         >
                             {loading ? (
                                 <span className="flex items-center justify-center gap-2">
@@ -249,8 +313,42 @@ export default function Optimizer() {
                         <div className="space-y-8 mt-10">
                             {/* Contact & Summary */}
                             <div className="bg-white dark:bg-gray-800 p-4 rounded shadow-sm text-sm">
-                                <h1 className="text-2xl font-bold">{output.Contact}</h1>
-                                <p className="mt-2">{output.ProfessionalSummary}</p>
+                                {/* Name */}
+                                <h1 className="text-2xl font-bold">{output.Contact?.Name}</h1>
+
+                                {/* Email and Phone */}
+                                <p className="mt-2">
+                                    {output.Contact?.Email && (
+                                        <span className="mr-3">
+                                            <a href={`mailto:${output.Contact.Email}`} className="text-blue-600 hover:underline">
+                                                {output.Contact.Email}
+                                            </a>
+                                        </span>
+                                    )}
+                                    {output.Contact?.Phone && (
+                                        <span>{output.Contact.Phone}</span>
+                                    )}
+                                </p>
+
+                                {/* Links (GitHub, LinkedIn, etc.) */}
+                                {output.Contact?.Links?.length > 0 && (
+                                    <p className="mt-2">
+                                        {output.Contact.Links.map((link, index) => (
+                                            <a
+                                                key={index}
+                                                href={link}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-blue-600 hover:underline mr-3"
+                                            >
+                                                {link}
+                                            </a>
+                                        ))}
+                                    </p>
+                                )}
+
+                                {/* Professional Summary */}
+                                <p className="mt-4">{output.ProfessionalSummary}</p>
                             </div>
 
                             {/* Experience */}
@@ -300,23 +398,22 @@ export default function Optimizer() {
                                     </ul>
                                 </div>
                             </section>
-
                             <div>
                                 <h2 className="text-xl font-bold mb-2">Cover Letter</h2>
-                                <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border dark:border-gray-700 shadow-sm whitespace-pre-wrap text-sm">
-                                    {output.CoverLetter}
+                                <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border dark:border-gray-700 shadow-sm text-sm">
+                                    <p className="mb-4 font-medium">{output.CoverLetter.ContactInfo}</p>
+
+                                    {output.CoverLetter.MainBody.map((paragraph, index) => (
+                                        <p key={index} className="mb-3">
+                                            {paragraph}
+                                        </p>
+                                    ))}
+
+                                    <p className="mt-4 font-medium">{output.CoverLetter.Closing}</p>
                                 </div>
                             </div>
 
                             <div className="flex gap-2">
-                                <button
-                                    onClick={() => navigator.clipboard.writeText(
-                                        output.optimizedResume + "\n\n" + output.coverLetter
-                                    )}
-                                    className="px-4 py-2 bg-gray-100 dark:bg-gray-700 border rounded hover:bg-gray-200 dark:hover:bg-gray-600"
-                                >
-                                    Copy All
-                                </button>
                                 <button
                                     onClick={downloadResumePDF}
                                     className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
@@ -333,7 +430,7 @@ export default function Optimizer() {
                                     onClick={downloadDOCX}
                                     className="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700"
                                 >
-                                    Download DOCX
+                                    Download (Resume + Cover Letter) Docx
                                 </button>
                             </div>
                         </div>

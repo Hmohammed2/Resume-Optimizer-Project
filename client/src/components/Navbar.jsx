@@ -4,10 +4,12 @@ import { Menu, X } from "lucide-react";
 import { useAuth } from "../components/contexts/AuthContext";
 import LoginModal from "./LoginModal";
 import RegisterModal from "./RegisterModal";
+import { useAlert } from "./contexts/AlertContext";
 
 export default function Navbar() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { showAlert } = useAlert()
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
@@ -22,6 +24,7 @@ export default function Navbar() {
   const handleLogout = () => {
     logout();
     navigate("/");
+    showAlert("You have successfully logged out!", "success")
   };
 
   return (
@@ -32,11 +35,10 @@ export default function Navbar() {
         onClose={() => setIsRegisterOpen(false)}
       />
       <nav
-        className={`fixed top-0 w-full z-50 transition-all duration-300 ${
-          scrolled
-            ? "bg-white/80 backdrop-blur shadow"
-            : "bg-gradient-to-r from-indigo-700 to-cyan-400 text-white"
-        }`}
+        className={`fixed top-0 w-full z-40 transition-all duration-300 ${scrolled
+          ? "bg-white/80 backdrop-blur shadow"
+          : "bg-gradient-to-r from-indigo-700 to-cyan-400 text-white"
+          }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
@@ -45,17 +47,15 @@ export default function Navbar() {
               <img
                 src="logo.webp"
                 alt="Logo"
-                className={`w-44 h-auto ${
-                  scrolled ? "brightness-100" : "brightness-200"
-                }`}
+                className={`w-44 h-auto cursor-pointer ${scrolled ? "brightness-100" : "brightness-200"
+                  }`}
               />
             </button>
 
             {/* Desktop Menu */}
             <div
-              className={`hidden md:flex items-center gap-6 text-sm md:text-base ${
-                scrolled ? "text-gray-700" : "text-white"
-              }`}
+              className={`hidden md:flex items-center gap-6 text-sm md:text-base ${scrolled ? "text-gray-700" : "text-white"
+                }`}
             >
               {user ? (
                 <>
@@ -106,7 +106,7 @@ export default function Navbar() {
 
           {/* Mobile Menu */}
           {menuOpen && (
-            <div className="md:hidden mt-2 space-y-2 pb-4">
+            <div className="md:hidden mt-2 space-y-2 pb-4 px-6">
               {user ? (
                 <>
                   <Link to="/" className="block hover:underline">

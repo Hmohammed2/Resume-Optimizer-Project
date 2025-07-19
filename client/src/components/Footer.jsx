@@ -30,14 +30,14 @@ const Footer = () => {
       >
         <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Logo & Description */}
-          <div>
-            <img src={`/logo.webp`} alt="Logo" className="w-32 h-auto mb-4 shadow-md rounded-lg" />
+          <div className="md:px-8">
+            <img src={`/logo.webp`} alt="Logo" className="w-32 h-auto mb-4 rounded-lg" />
           </div>
 
           {/* Navigation Links */}
           <div>
-            <h4 className="text-xl font-semibold mb-4">Explore</h4>
-            <ul className="space-y-2">
+            <h4 className="text-xl font-semibold mb-4 px-4 md:px-0">Explore</h4>
+            <ul className="space-y-2 px-4 md:px-0">
               {linksToRender.map(({ to, label, onClick }) => (
                 <li key={label}>
                   {onClick ? (
@@ -70,7 +70,7 @@ const Footer = () => {
 
         {/* Copyright */}
         <div className="border-t border-gray-700 mt-6 pt-6">
-          <p className="text-center text-gray-400">&copy; {new Date().getFullYear()} ElevateCV. All rights reserved.</p>
+          <p className="text-center text-gray-400">&copy; {new Date().getFullYear()} AIElevateCV. All rights reserved.</p>
         </div>
       </motion.div>
     </footer>

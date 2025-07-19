@@ -10,7 +10,6 @@ export default function RegisterModal({ isOpen, onClose }) {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
-    userName: '',
     firstName: '',
     lastName: '',
     email: '',
@@ -28,7 +27,7 @@ export default function RegisterModal({ isOpen, onClose }) {
   // Reset form on open/close
   useEffect(() => {
     if (!isOpen) {
-      setForm({ userName: '', firstName: '', lastName: '', email: '', password: '', confirm: '' });
+      setForm({ firstName: '', lastName: '', email: '', password: '', confirm: '' });
       setTouched({});
       setErrors({});
       setApiError('');
@@ -39,7 +38,6 @@ export default function RegisterModal({ isOpen, onClose }) {
 
   const validate = () => {
     const errs = {};
-    if (!form.userName) errs.userName = 'Username is required';
     if (!form.firstName) errs.firstName = 'First name is required';
     if (!form.lastName) errs.lastName = 'Last name is required';
     if (!form.email) errs.email = 'Email is required';
@@ -73,7 +71,6 @@ export default function RegisterModal({ isOpen, onClose }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          userName: form.userName,
           firstName: form.firstName,
           lastName: form.lastName,
           email: form.email,
@@ -84,7 +81,7 @@ export default function RegisterModal({ isOpen, onClose }) {
       if (!res.ok) throw new Error(data.message || 'Registration failed');
       showAlert('Registration successful! Please log in.', 'success');
       onClose();
-      navigate('/login');
+      navigate("/register-success");
     } catch (err) {
       setApiError(err.message);
       showAlert(err.message, 'error');
@@ -112,26 +109,6 @@ export default function RegisterModal({ isOpen, onClose }) {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Username */}
-          <div>
-            <label htmlFor="userName" className="block text-sm font-medium text-gray-700">Username</label>
-            <div className="relative">
-              <input
-                id="userName"
-                name="userName"
-                value={form.userName}
-                onChange={handleChange}
-                onBlur={() => handleBlur('userName')}
-                placeholder="your username"
-                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition
-                  ${touched.userName && errors.userName ? 'border-red-500' : touched.userName ? 'border-green-500' : 'border-gray-300 hover:border-gray-400'}`}
-              />
-              {touched.userName && errors.userName && <AlertCircle className="absolute right-3 top-1/2 -translate-y-1/2 text-red-500" />}
-              {touched.userName && !errors.userName && <CheckCircle className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500" />}
-            </div>
-            {touched.userName && errors.userName && <p className="mt-1 text-sm text-red-600">{errors.userName}</p>}
-          </div>
-
           {/* First & Last Name */}
           <div className="grid grid-cols-2 gap-4">
             <div>
