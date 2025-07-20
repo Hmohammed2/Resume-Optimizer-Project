@@ -8,6 +8,8 @@ const UserSchema = new Schema({
     email: { type: String, required: true, unique: true, index: true },
     password: { type: String, required: true },
     refreshToken: { type: String, default: null },
+    isVerified: { type: Boolean, default: false },
+    activationToken: { type: String, default: null },
     resetToken: { type: String, default: null },
     resetTokenExpiration: { type: Date },
 }, { timestamps: true });

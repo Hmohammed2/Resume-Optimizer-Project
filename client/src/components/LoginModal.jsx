@@ -237,7 +237,7 @@ const LoginModal = ({ isOpen, onClose }) => {
                     <button
                         type="submit"
                         disabled={isSubmitting || countdown > 0}
-                        className={`w-full py-3 rounded-lg text-white font-semibold transition
+                        className={`w-full py-3 rounded-lg text-white font-semibold transition cursor-pointer
           ${isSubmitting || countdown > 0
                                 ? 'bg-gray-400 cursor-not-allowed'
                                 : 'bg-indigo-700 hover:bg-indigo-800 shadow-lg hover:shadow-xl'}`}

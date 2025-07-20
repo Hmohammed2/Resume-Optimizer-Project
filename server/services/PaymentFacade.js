@@ -193,7 +193,7 @@ class PaymentFacade {
     try {
       const user = await User.findById(sub.user_id);
       if (user && user.email) {
-        await sendEmails({email: user.email}, PAYMENT_FAILED_TEMPLATE, "info@talibah.co.uk")
+        await sendEmails({ email: user.email }, PAYMENT_FAILED_TEMPLATE, "info@talibah.co.uk")
         logger.info(`Sent payment-failure email to ${user.email}`);
       }
     } catch (err) {
@@ -216,17 +216,23 @@ class PaymentFacade {
     const subscriptionType =
       priceId === STRIPE_PRICE_PRO_ID
         ? "pro"
-          : "unknown";
+        : "unknown";
 
     const updated = await Subscription.findOneAndUpdate(
       { stripeSubscriptionId: subscription.id },
       {
         status_type: subscription.status === "active" ? "active" : "inactive",
         subscription_type: subscriptionType,
-        end_date: new Date(subscription.current_period_end * 1000),
+        end_date: subscription.current_period_end
+          ? new Date(subscription.current_period_end * 1000)
+          : null,
         cancelAtPeriodEnd: subscription.cancel_at_period_end,
-        current_period_start: new Date(subscription.current_period_start * 1000),
-        current_period_end: new Date(subscription.current_period_end * 1000),
+        current_period_start: subscription.current_period_start
+          ? new Date(subscription.current_period_start * 1000)
+          : null,
+        current_period_end: subscription.current_period_end
+          ? new Date(subscription.current_period_end * 1000)
+          : null,
       },
       { new: true }
     );

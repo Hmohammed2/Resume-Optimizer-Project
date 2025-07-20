@@ -246,10 +246,7 @@ export default function Settings() {
                 {
                     method: 'POST',
                     credentials: 'include',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'Content-Type': 'application/json', },
                     body: JSON.stringify({ password: deletePassword }),
                 }
             );
@@ -320,6 +317,11 @@ export default function Settings() {
 
     return (
         <div className="min-h-screen theme-bg px-4 py-6 sm:p-6">
+            {error && (
+                <div className="p-3 bg-red-100 text-red-800 rounded">
+                    ⚠️ {error}
+                </div>
+            )}
             <div className="max-w-4xl mx-auto">
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
@@ -329,7 +331,7 @@ export default function Settings() {
                 {!loadingUsage && (
                     <div className="mt-6">
                         <h2 className="px-8 text-xl font-semibold text-black flex items-center gap-2">
-                            Requests Remaining
+                            Requests Remaining (Monthly)
                         </h2>
                         <ProgressBar used={usage.used} limit={usage.limit} />
                     </div>
@@ -342,22 +344,6 @@ export default function Settings() {
                             <User /> Account Settings
                         </h2>
                         <form onSubmit={handleProfileUpdate} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {/* Display Name */}
-                            <div className="col-span-1 md:col-span-2">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Display Name
-                                </label>
-                                <div className="flex gap-2">
-                                    <input
-                                        type="text"
-                                        value={formData.userName}
-                                        onChange={e => handleInputChange('userName', e.target.value)}
-                                        className="w-full p-2 border rounded-md"
-                                        placeholder="Enter your kunya"
-                                    />
-                                </div>
-                            </div>
-
                             {/* Email (read‑only) */}
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
@@ -418,6 +404,26 @@ export default function Settings() {
                                             {showPasswords.new ? <EyeOff /> : <Eye />}
                                         </button>
                                     </div>
+                                    {/* Password requirements go here */}
+                                    <ul className="text-xs text-gray-600 mb-2 space-y-1">
+                                        <ul className="mb-4 text-sm space-y-1">
+                                            <li className={passwordRequirements.length ? 'text-green-600' : 'text-gray-500'}>
+                                                • At least 8 characters
+                                            </li>
+                                            <li className={passwordRequirements.uppercase ? 'text-green-600' : 'text-gray-500'}>
+                                                • One uppercase letter
+                                            </li>
+                                            <li className={passwordRequirements.lowercase ? 'text-green-600' : 'text-gray-500'}>
+                                                • One lowercase letter
+                                            </li>
+                                            <li className={passwordRequirements.number ? 'text-green-600' : 'text-gray-500'}>
+                                                • One number
+                                            </li>
+                                            <li className={passwordRequirements.special ? 'text-green-600' : 'text-gray-500'}>
+                                                • One special character (!@#$%^&*)
+                                            </li>
+                                        </ul>
+                                    </ul>
                                     {/* Strength indicator */}
                                     <div className="mb-6 flex items-center gap-2">
                                         <span className="text-sm">Strength:</span>
@@ -471,7 +477,7 @@ export default function Settings() {
                                 </div>
 
                                 {/* Submit Button */}
-                                <div className="col-span-1 md:col-span-2 flex justify-end">
+                                <div className="col-span-1 md:col-span-2 flex justify-start">
                                     <button
                                         type="submit"
                                         className="bg-gradient-to-r from-indigo-700 to-cyan-400 text-white px-6 py-3 rounded-lg
@@ -497,7 +503,15 @@ export default function Settings() {
                                 <h2 className="text-xl font-semibold text-black mb-4 flex items-center gap-2">
                                     <Mail /> Your Plan
                                 </h2>
-                                {/* … */}
+                                <p className="text-lg mb-4">
+                                    {status === 'active'
+                                        ? `✅ ${user.subscription.type[0].toUpperCase() + user.subscription.type.slice(1)} — Active`
+                                        : status === 'past_due'
+                                            ? '⚠️ Payment Past Due'
+                                            : status === 'canceled'
+                                                ? '❌ Subscription Canceled'
+                                                : '❌ Not Subscribed'}
+                                </p>
                                 {['active', 'past_due'].includes(status) ? (
                                     <button
                                         onClick={handleManageSubscription}
@@ -532,7 +546,6 @@ export default function Settings() {
                         <h2 className="text-xl font-semibold text-black mb-4 flex items-center gap-2">
                             <HelpCircle /> Support & Feedback
                         </h2>
-                        {/* … */}
                         <button
                             onClick={() => setFeedbackModalOpen(true)}
                             className="bg-gradient-to-r from-indigo-700 to-cyan-400 text-white px-6 py-3 rounded-lg
@@ -574,9 +587,9 @@ export default function Settings() {
                     onConfirm={handleDeleteAccount}
                     text={
                         <div className="space-y-4">
-                            <p className="text-white text-base">Are you sure you want to delete your account? This action is irreversible.</p>
+                            <p className="text-base">Are you sure you want to delete your account? This action is irreversible.</p>
                             <div>
-                                <label className="block text-sm font-bold text-white mb-4">
+                                <label className="block text-sm font-bold mb-4">
                                     Enter your password to confirm
                                 </label>
                                 <div className="relative">

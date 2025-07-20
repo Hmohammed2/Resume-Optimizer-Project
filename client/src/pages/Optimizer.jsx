@@ -114,6 +114,7 @@ export default function Optimizer() {
             setError("Job description is too short or invalid.");
             return;
         }
+
         try {
             setLoading(true);
 
@@ -238,7 +239,7 @@ export default function Optimizer() {
                     <p className="text-lg md:text-xl">
                         Upload or paste your resume and job description to generate a tailored, ATS‑friendly resume and cover letter.
                         <br />
-                        <strong>Your first download is free</strong> — sign up to access unlimited optimizations.
+                        <strong>Your first download is free</strong> — sign up to access more optimizations.
                     </p>
                     <button
                         onClick={() => setIsRegisterOpen(true)}

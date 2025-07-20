@@ -8,8 +8,19 @@ import Settings from "./pages/Settings";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import PaymentConfirmation from "./pages/PaymentConfirmation";
 import RegisterSuccess from "./pages/RegisterSuccess";
+import { useAlert } from "./components/contexts/AlertContext";
+import { useEffect } from "react";
 
 export default function App() {
+  const { showAlert } = useAlert(); // Example alert system
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const activated = params.get("activated");
+    if (activated === "1") {
+      showAlert("Your account has been successfully activated!", "success");
+    }
+  }, [location.search, showAlert]);
   return (
     <>
       <Navbar />

@@ -9,7 +9,8 @@ const {
   logout,
   verifyToken,
   resetPassword,
-  changePassword
+  changePassword,
+  activateAccount
 } = require('../controllers/authController');
 const logger = require('../logger');
 
@@ -30,6 +31,7 @@ router.post('/refresh-token', refreshToken);
 router.post('/logout', logout);
 router.get('/verify-token', verifyToken);
 router.post('/reset-password', resetPassword);
+router.get('/activate/:token', activateAccount);
 router.post('/change-password/:token', changePassword);
 
 module.exports = router;

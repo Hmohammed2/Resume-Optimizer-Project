@@ -79,7 +79,7 @@ export default function RegisterModal({ isOpen, onClose }) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Registration failed');
-      showAlert('Registration successful! Please log in.', 'success');
+      showAlert('Registration successful! Please check your email to activate your account.', 'success');
       onClose();
       navigate("/register-success");
     } catch (err) {

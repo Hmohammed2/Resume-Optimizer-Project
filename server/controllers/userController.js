@@ -7,7 +7,6 @@ const PaymentFacade = require("../services/PaymentFacade");
 const Usage         = require("../model/Usage");
 const logger        = require("../logger");
 const bcrypt        = require("bcryptjs");
-const mongoose      = require("mongoose");
 
 /**
  * GET /user/:userId

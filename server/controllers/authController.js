@@ -6,7 +6,9 @@ const { validationResult } = require("express-validator");
 const logger = require('../logger');
 const { sendEmails } = require('../utils/sendEmails');
 
-const FORGOT_TEMPLATE_ID = "";
+const FORGOT_TEMPLATE_ID = "d-4bf4f73a84ac4b8ca2304a9857c4f748";
+const ACTIVATION_TEMPLATE_ID = "d-37a55fed4e224d84b7e6410658e82cfc";
+// Check if environment is secure (e.g., production)
 const isSecureEnv = ['production', 'UAT'].includes(process.env.NODE_ENV);
 
 if (!process.env.JWT_SECRET_TOKEN || !process.env.JWT_REFRESH_SECRET) {
@@ -36,13 +38,33 @@ exports.register = async (req, res) => {
       return res.status(400).json({ message: 'Password must be at least 8 characters long and include uppercase, lowercase, a number, and a special character' });
     }
     const hashed = await bcrypt.hash(password, 10);
-    const user = await User.create({ firstName, lastName, email: lowerCaseEmail, password: hashed });
+    const activationToken = crypto.randomBytes(32).toString('hex');
+    const user = await User.create({ firstName, lastName, email: lowerCaseEmail, isVerified: false, activationToken, password: hashed });
+    // Send activation email
+    const activationLink = `${process.env.BACKEND_URL}/api/auth/activate/${activationToken}`;
+    await sendEmails(
+      [{ email: user.email, activation_link: activationLink, name: user.firstName }],
+      ACTIVATION_TEMPLATE_ID,
+      'no-reply@aielevatecv.com'
+    );
     logger.info(`POST /register – success; userId: ${user._id}`);
     res.status(201).json({ message: 'User registered successfully' });
   } catch (err) {
     logger.error(`POST /register – error: ${err.message}`);
     res.status(500).json({ message: 'An unexpected error occurred. Please try again later.' });
   }
+};
+
+exports.activateAccount = async (req, res) => {
+  const { token } = req.params;
+  const user = await User.findOne({ activationToken: token });
+  if (!user) return res.status(400).json({ message: 'Invalid or expired activation token.' });
+  user.isVerified = true;
+  user.activationToken = undefined;
+  await user.save({ validateBeforeSave: false });
+  logger.info(`GET /activate/${token} – success; userId: ${user._id}`);
+  const redirectUrl = `${process.env.FRONTEND_URL}/?activated=1`; 
+  return res.redirect(302, redirectUrl);
 };
 
 // @desc    Login user
@@ -61,6 +83,10 @@ exports.login = async (req, res) => {
       logger.warn(`POST /login – invalid credentials; email: ${email}`);
       return res.status(400).json({ message: 'Invalid credentials' });
     }
+    if (!user.isVerified) {
+      logger.warn(`POST /login – account not verified; email: ${email}`);
+      return res.status(403).json({ message: 'Please activate your account via the email sent.' });
+    }
     const accessToken = generateAccessToken({ userId: user._id, username: user.userName });
     const refreshToken = jwt.sign({ userId: user._id }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
     user.refreshToken = refreshToken;
@@ -69,7 +95,7 @@ exports.login = async (req, res) => {
     res.cookie('token', accessToken, { ...cookieOpts, maxAge: 3600000 });
     res.cookie('refreshToken', refreshToken, { ...cookieOpts, maxAge: 7 * 24 * 3600000 });
     logger.info(`POST /login – success; userId: ${user._id}`);
-    res.json({ token: accessToken });
+    res.status(200).json({ token: accessToken });
   } catch (err) {
     logger.error(`POST /login – error: ${err.message}`);
     res.status(500).json({ message: 'An unexpected error occurred. Please try again later.' });
@@ -105,7 +131,6 @@ exports.refreshToken = async (req, res) => {
     res.status(500).json({ message: 'An unexpected error occurred. Please try again later.' });
   }
 };
-
 // @desc    Logout user
 // @route   POST /api/auth/logout
 exports.logout = async (req, res) => {
@@ -160,7 +185,7 @@ exports.resetPassword = async (req, res) => {
     user.resetTokenExpiration = expiration;
     await user.save({ validateBeforeSave: false });
     const link = `${process.env.FRONTEND_URL}/change-password/${token}`;
-    await sendEmails([{ email: user.email, reset_link: link }], FORGOT_TEMPLATE_ID, 'info@elevateCV.co.uk');
+    await sendEmails([{ email: user.email, reset_link: link, name: user.firstName }], FORGOT_TEMPLATE_ID, 'no-reply@aielevatecv.com');
     logger.info(`POST /reset-password – email sent; userId: ${user._id}`);
     res.status(200).json({ message: 'If an account with that email exists, a reset email has been sent.' });
   } catch (err) {
