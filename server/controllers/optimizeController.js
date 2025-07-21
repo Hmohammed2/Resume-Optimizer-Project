@@ -560,14 +560,6 @@ ${jobDescription}
       parsed = JSON.parse(candidate);
     }
 
-    // sanity‑check the keys
-    const required = ["Contact", "ProfessionalSummary", "Experience", "Education", "Skills", "Certifications", "CoverLetter"];
-    for (let key of required) {
-      if (!(key in parsed)) {
-        throw new Error(`Missing key in AI output: ${key}`);
-      }
-    }
-
     // Increment usage
     if (isSignedIn) {
       await Usage.increment(key, completion.usage);
