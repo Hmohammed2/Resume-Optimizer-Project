@@ -1,7 +1,7 @@
 // App.jsx
 import { useState, useEffect, useRef } from "react";
 import { useAlert } from "../components/contexts/AlertContext";
-import { FileText } from "lucide-react";
+import { DownloadCloud, FileArchive, FileText, FileTextIcon } from "lucide-react";
 import RegisterModal from "../components/RegisterModal";
 
 // Spinner Component
@@ -234,7 +234,7 @@ export default function Optimizer() {
             />
             {/* Hero Section */}
             <section className="pt-20 pb-16 bg-gradient-to-r from-indigo-700 to-cyan-400 text-white text-center px-4">
-                <div className="max-w-3xl mx-auto space-y-6">
+                <div className="max-w-xl sm:max-w-3xl mx-auto px-2 sm:px-4">
                     <h1 className="text-3xl md:text-4xl font-bold">Optimize Your Resume with AI</h1>
                     <p className="text-lg md:text-xl">
                         Upload or paste your resume and job description to generate a tailored, ATS‑friendly resume and cover letter.
@@ -258,7 +258,7 @@ export default function Optimizer() {
 
                     {/* Import DOCX */}
                     <div className="text-center">
-                        <label className="cursor-pointer inline-flex items-center transition gap-2 px-4 py-4 bg-red-500 hover:bg-red-800 rounded text-white border-2">
+                        <label className="cursor-pointer inline-flex items-center transition gap-2 px-4 py-4 bg-red-500 hover:bg-red-800 rounded-lg text-white border-2">
                             <FileText size={18} /> Import Resume .docx
                             <input
                                 type="file"
@@ -274,7 +274,7 @@ export default function Optimizer() {
                         <div>
                             <label className="block font-semibold mb-1">Your Resume</label>
                             <textarea
-                                className="w-full p-3 border dark:border-gray-700 rounded-lg shadow-sm bg-white dark:bg-gray-800 text-sm h-52 resize-none"
+                                className="w-full p-3 border rounded-lg shadow-sm bg-white text-sm h-48 sm:h-52 resize-none"
                                 placeholder="Paste your resume here..."
                                 value={resume}
                                 onChange={(e) => setResume(e.target.value)}
@@ -284,7 +284,7 @@ export default function Optimizer() {
                         <div>
                             <label className="block font-semibold mb-1">Job Description</label>
                             <textarea
-                                className="w-full p-3 border dark:border-gray-700 rounded-lg shadow-sm bg-white dark:bg-gray-800 text-sm h-52 resize-none"
+                                className="w-full p-3 border rounded-lg shadow-sm bg-white text-sm h-48 sm:h-52 resize-none"
                                 placeholder="Paste the job description here..."
                                 value={jobDescription}
                                 onChange={(e) => setJobDescription(e.target.value)}
@@ -297,7 +297,7 @@ export default function Optimizer() {
                         <button
                             onClick={handleGenerate}
                             disabled={loading || !resume || !jobDescription}
-                            className="px-6 py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition disabled:opacity-50"
+                            className="px-4 py-2 sm:px-6 sm:py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition disabled:opacity-50"
                         >
                             {loading ? (
                                 <span className="flex items-center justify-center gap-2">
@@ -313,7 +313,7 @@ export default function Optimizer() {
                     {output && (
                         <div className="space-y-8 mt-10">
                             {/* Contact & Summary */}
-                            <div className="bg-white dark:bg-gray-800 p-4 rounded shadow-sm text-sm">
+                            <div className="bg-white p-4 rounded shadow-sm text-sm">
                                 {/* Name */}
                                 <h1 className="text-2xl font-bold">{output.Contact?.Name}</h1>
 
@@ -413,25 +413,20 @@ export default function Optimizer() {
                                     <p className="mt-4 font-medium">{output.CoverLetter.Closing}</p>
                                 </div>
                             </div>
-
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={downloadResumePDF}
-                                    className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
-                                >
+                            <div className="flex flex-col sm:flex-row gap-2">
+                                <button className="flex-1 flex items-center justify-center px-4 py-2 bg-green-600 hover:bg-green-800 text-white rounded-lg">
+                                    <DownloadCloud className="mr-2 h-5 w-5" />
                                     Download Resume PDF
                                 </button>
-                                <button
-                                    onClick={downloadCoverPDF}
-                                    className="px-4 py-2 bg-yellow-600 text-white rounded hover:bg-yellow-700"
-                                >
+
+                                <button className="flex-1 flex items-center justify-center px-4 py-2 bg-amber-600 hover:bg-amber-800 text-white rounded-lg">
+                                    <FileTextIcon className="mr-2 h-5 w-5" />
                                     Download Cover Letter PDF
                                 </button>
-                                <button
-                                    onClick={downloadDOCX}
-                                    className="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700"
-                                >
-                                    Download (Resume + Cover Letter) Docx
+
+                                <button className="flex-1 flex items-center justify-center px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg">
+                                    <FileArchive className="mr-2 h-5 w-5" />
+                                    Download Docx
                                 </button>
                             </div>
                         </div>
