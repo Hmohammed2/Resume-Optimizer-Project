@@ -526,7 +526,7 @@ ${jobDescription}
       }
     ];
 
-    let completion = await generateCompletion(500, model, messages);
+    let completion = await generateCompletion(700, model, messages);
 
     let text = completion.choices?.[0]?.message?.content;
     if (!text) throw new Error("Empty response from OpenAI");
@@ -548,7 +548,7 @@ ${jobDescription}
       logger.warn("JSON parsing failed, retrying with 1000 tokens...");
 
       // Retry the generation
-      completion = await generateCompletion(1000, model, messages);
+      completion = await generateCompletion(1200, model, messages);
       text = completion.choices?.[0]?.message?.content;
       if (!text) throw new Error("Empty response on retry");
 
