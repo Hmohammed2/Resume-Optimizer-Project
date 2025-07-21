@@ -5,6 +5,7 @@ const PDFDocument = require("pdfkit");
 const path = require('path');
 const Usage = require('../model/Usage');       // as defined before
 const User = require('../model/User');
+const Optimization = require('../model/Optimization');
 const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle } = require('docx');
 const fs = require("fs")
 
@@ -384,6 +385,23 @@ async function exportDocx(req, res) {
   res.send(buffer);
 }
 
+// --- Helper: Clean AI Response ---
+function cleanJSONResponse(text) {
+  return text
+    .replace(/```json\s*/gi, '')
+    .replace(/```\s*/g, '')
+    .trim();
+}
+
+async function generateCompletion(maxTokens, model, messages) {
+  return await openai.chat.completions.create({
+    model,
+    messages,
+    temperature: 0.3,
+    max_completion_tokens: maxTokens
+  });
+}
+
 async function createOptimization(req, res) {
   const { resume, jobDescription } = req.body;
   if (!resume || !jobDescription) {
@@ -442,11 +460,11 @@ async function createOptimization(req, res) {
     return res.status(429).json({ error: 'Free plan limit reached. Sign up for more access or upgrade to Pro!' });
   }
   if (plan === 'pro' && used >= proMonthly) {
-    return res.status(429).json({ error: 'Monthly rate limit reached!.' });
+    return res.status(403).json({ error: 'Monthly rate limit reached!.' });
   }
 
   // pick model
-  const model = plan === 'pro' ? 'gpt-4.1' : 'gpt-3.5-turbo';
+  const model = plan === 'pro' ? 'gpt-4o' : 'gpt-4o-mini';
 
   try {
     const messages = [
@@ -482,6 +500,7 @@ Then a top‑level key "CoverLetter" with this structure:
 - Put ONLY the main paragraphs of the letter (without the closing) in "MainBody".
 - Put the final closing/sign-off (e.g., "Sincerely, John Doe") in "Closing".
 
+**IMPORTANT:** Output only raw JSON without any Markdown or code blocks.
 **Do NOT include any other keys or free text.** Strict JSON only.`
       },
       {
@@ -498,21 +517,22 @@ ${jobDescription}
       }
     ];
 
-    const completion = await openai.chat.completions.create({
-      model,
-      messages,
-      temperature: 0.3,
-    });
+    let completion = await generateCompletion(500, model, messages);
 
-    const text = completion.choices?.[0]?.message?.content;
+    let text = completion.choices?.[0]?.message?.content;
     if (!text) throw new Error("Empty response from OpenAI");
 
-    // parse the JSON blob:
+    // Attempt to parse JSON
     let parsed;
     try {
       parsed = JSON.parse(text);
     } catch (jsonErr) {
-      throw new Error("Failed to parse JSON from OpenAI. Response was:\n" + text);
+      // Retry with larger max_tokens in case of truncation
+      logger.warn("JSON parsing failed, retrying with 1000 tokens...");
+
+      completion = await generateCompletion(1000, model, messages);
+      text = completion.choices?.[0]?.message?.content;
+      parsed = JSON.parse(text);
     }
 
     // sanity‑check the keys
@@ -523,14 +543,32 @@ ${jobDescription}
       }
     }
 
+    // Increment usage
     if (isSignedIn) {
-      await Usage.increment(key);
+      await Usage.increment(key, completion.usage);
     } else {
-      await Usage.incrementForGuest(key);
+      await Usage.incrementForGuest(key, completion.usage);
     }
-    // log the usage
-    logger.info(`Usage incremented for ${key}. Plan: ${plan}, Used: ${used + 1}/${plan === 'pro' ? proMonthly : freeLimit}`);
-    
+
+    // Log usage
+    const usageInfo = completion.usage || {};
+    logger.info(
+      `Usage incremented for ${key}. Plan: ${plan}, Used: ${used + 1}/${plan === "pro" ? proMonthly : freeLimit}, Tokens: ${JSON.stringify(usageInfo)}`
+    );
+
+    await Optimization.create({
+      usageKey: key,
+      plan,
+      tokens: {
+        inputTokens: completion.usage?.prompt_tokens || 0,
+        outputTokens: completion.usage?.completion_tokens || 0,
+        totalTokens: completion.usage?.total_tokens || 0
+      },
+      requestMeta: {
+        resumeLength: resume.length,
+        jobDescriptionLength: jobDescription.length
+      }
+    });
     // send back the structured object
     res.status(200).json(parsed);
 

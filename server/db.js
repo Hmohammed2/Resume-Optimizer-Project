@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
-if (process.env.NODE_ENV === "UAT") {
-  MONGO_URI = "mongodb://uat-mongo-server:27017/ResumeOptimizerDB";
+if (process.env.NODE_ENV === "development") {
+  MONGO_URI = "mongodb://mongo-server:27017/ResumeOptimizerDB";
 } else {
   MONGO_URI = `mongodb://aielevatecv-mongo-server:27017/ResumeOptimizerDB`;
 }
