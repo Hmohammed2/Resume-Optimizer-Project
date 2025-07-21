@@ -1,7 +1,7 @@
 // App.jsx
 import { useState, useEffect, useRef } from "react";
 import { useAlert } from "../components/contexts/AlertContext";
-import { DownloadCloud, FileArchive, FileText, FileText } from "lucide-react";
+import { DownloadCloud, FileArchive, FileText } from "lucide-react";
 import RegisterModal from "../components/RegisterModal";
 
 // Spinner Component
