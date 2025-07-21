@@ -563,8 +563,8 @@ async function createOptimization(req, res) {
   const model = plan === 'pro' ? 'gpt-4o' : 'gpt-4o-mini';
 
   // --- Pre‑trim inputs to 1,000 chars each to save tokens ---
-  const trimmedResume = resume.slice(0, 2500).trim();
-  const trimmedJob = jobDescription.slice(0, 2000).trim();
+  const trimmedResume = resume.slice(0, 4000).trim();
+  const trimmedJob = jobDescription.slice(0, 2500).trim();
 
   // --- Build the minimal prompts ---
   const messages = [

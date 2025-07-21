@@ -280,10 +280,11 @@ export default function Optimizer() {
                                 onChange={(e) => setResume(e.target.value)}
                             />
                             <p className="text-xs text-gray-400 mt-1">
-                                {resume.length}/2500 characters
+                                {resume.length}/4000 characters
                             </p>
+                            <br/>
                             <p className="text-xs text-gray-500 mt-1">
-                                * For best results, ensure your resume input is below <strong>2500 characters</strong>.
+                                * For best results, ensure your resume input is below <strong>4000 characters and job description below <strong> 2500 characters</strong></strong>.
                             </p>
                         </div>
 
