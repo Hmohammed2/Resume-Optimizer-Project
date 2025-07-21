@@ -311,41 +311,43 @@ export default function Optimizer() {
 
                     {/* Output */}
                     {output && (
-                        <div className="space-y-8 mt-10">
+                        <div className="space-y-8 mt-10 px-2 sm:px-4">
                             {/* Contact & Summary */}
-                            <div className="bg-white p-4 rounded shadow-sm text-sm">
-                                {/* Name */}
-                                <h1 className="text-2xl font-bold">{output.Contact?.Name}</h1>
+                            <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm text-sm sm:text-base">
+                                <h1 className="text-xl sm:text-2xl font-bold">{output.Contact?.Name}</h1>
 
-                                {/* Email and Phone */}
-                                <p className="mt-2">
+                                {/* Email and Phone (stack on mobile, inline from sm) */}
+                                <p className="mt-2 flex flex-col sm:flex-row sm:space-x-4 text-sm sm:text-base">
                                     {output.Contact?.Email && (
-                                        <span className="mr-3">
-                                            <a href={`mailto:${output.Contact.Email}`} className="text-blue-600 hover:underline">
-                                                {output.Contact.Email}
-                                            </a>
-                                        </span>
+                                        <a
+                                            href={`mailto:${output.Contact.Email}`}
+                                            className="text-blue-600 hover:underline"
+                                        >
+                                            {output.Contact.Email}
+                                        </a>
                                     )}
                                     {output.Contact?.Phone && (
                                         <span>{output.Contact.Phone}</span>
                                     )}
                                 </p>
 
-                                {/* Links (GitHub, LinkedIn, etc.) */}
+                                {/* Links (scrollable on overflow) */}
                                 {output.Contact?.Links?.length > 0 && (
-                                    <p className="mt-2">
-                                        {output.Contact.Links.map((link, index) => (
-                                            <a
-                                                key={index}
-                                                href={link}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="text-blue-600 hover:underline mr-3"
-                                            >
-                                                {link}
-                                            </a>
-                                        ))}
-                                    </p>
+                                    <div className="mt-2 overflow-x-auto">
+                                        <div className="flex space-x-2">
+                                            {output.Contact.Links.map((link, index) => (
+                                                <a
+                                                    key={index}
+                                                    href={link}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-block max-w-full break-words text-blue-600 hover:underline bg-gray-100 px-2 py-1 rounded text-xs sm:text-sm"
+                                                >
+                                                    {link}
+                                                </a>
+                                            ))}
+                                        </div>
+                                    </div>
                                 )}
 
                                 {/* Professional Summary */}
@@ -401,7 +403,7 @@ export default function Optimizer() {
                             </section>
                             <div>
                                 <h2 className="text-xl font-bold mb-2">Cover Letter</h2>
-                                <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border dark:border-gray-700 shadow-sm text-sm">
+                                <div className="bg-white p-4 rounded-lg border shadow-sm text-sm">
                                     <p className="mb-4 font-medium">{output.CoverLetter.ContactInfo}</p>
 
                                     {output.CoverLetter.MainBody.map((paragraph, index) => (
