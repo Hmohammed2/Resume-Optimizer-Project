@@ -17,10 +17,10 @@ jobs:
           password: ${{ secrets.DOCKER_PASSWORD }}
           
       - name: Create frontend env file
-        run: echo "${{ secrets.FRONTEND_ENV_FILE }}" > ./client/.env.production
+        run: echo "${{ secrets.FRONTEND_ENV }}" > ./client/.env.production
       
       - name: Create backend env file
-        run: echo "${{ secrets.BACKEND_ENV_FILE }}" > ./server/.env.production
+        run: echo "${{ secrets.BACKEND_ENV}}" > ./server/.env.production
 
       - name: Build and push images
         run: |
