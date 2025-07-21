@@ -385,12 +385,21 @@ async function exportDocx(req, res) {
   res.send(buffer);
 }
 
-// --- Helper: Clean AI Response ---
 function cleanJSONResponse(text) {
+  // strip code fences
   return text
-    .replace(/```json\s*/gi, '')
+    .replace(/```(?:json)?\s*/gi, '')
     .replace(/```\s*/g, '')
     .trim();
+}
+
+function extractJSONBlob(text) {
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start === -1 || end === -1) {
+    throw new Error("No JSON object found in response.");
+  }
+  return text.slice(start, end + 1);
 }
 
 async function generateCompletion(maxTokens, model, messages) {
@@ -525,14 +534,30 @@ ${jobDescription}
     // Attempt to parse JSON
     let parsed;
     try {
-      parsed = JSON.parse(text);
+      // 1) Remove fences
+      let candidate = cleanJSONResponse(text);
+      // 2) If it still doesn’t *look* like pure JSON, extract the blob
+      if (!candidate.trim().startsWith('{') || !candidate.trim().endsWith('}')) {
+        candidate = extractJSONBlob(text);
+      }
+
+      // 3) Parse!
+      parsed = JSON.parse(candidate);
     } catch (jsonErr) {
       // Retry with larger max_tokens in case of truncation
       logger.warn("JSON parsing failed, retrying with 1000 tokens...");
 
+      // Retry the generation
       completion = await generateCompletion(1000, model, messages);
       text = completion.choices?.[0]?.message?.content;
-      parsed = JSON.parse(text);
+      if (!text) throw new Error("Empty response on retry");
+
+      // Clean & extract again before parsing
+      let candidate = cleanJSONResponse(text);
+      if (!candidate.startsWith('{') || !candidate.endsWith('}')) {
+        candidate = extractJSONBlob(text);
+      }
+      parsed = JSON.parse(candidate);
     }
 
     // sanity‑check the keys
