@@ -1,7 +1,7 @@
 // App.jsx
 import { useState, useEffect, useRef } from "react";
 import { useAlert } from "../components/contexts/AlertContext";
-import { DownloadCloud, FileArchive, FileText, FileTextIcon } from "lucide-react";
+import { DownloadCloud, FileArchive, FileText, FileText } from "lucide-react";
 import RegisterModal from "../components/RegisterModal";
 
 // Spinner Component
@@ -422,7 +422,7 @@ export default function Optimizer() {
                                 </button>
 
                                 <button className="flex-1 flex items-center justify-center px-4 py-2 bg-amber-600 hover:bg-amber-800 text-white rounded-lg">
-                                    <FileTextIcon className="mr-2 h-5 w-5" />
+                                    <FileText className="mr-2 h-5 w-5" />
                                     Download Cover Letter PDF
                                 </button>
 

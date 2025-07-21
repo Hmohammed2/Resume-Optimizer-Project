@@ -1,5 +1,6 @@
 // emailSender.js
 const sgMail = require('@sendgrid/mail');
+const logger = require('../logger');
 
 sgMail.setApiKey(process.env.SENDGRID_API_KEY); // store in .env
 const MAX_BATCH_SIZE = 1000;
@@ -52,9 +53,9 @@ async function sendEmails(recipients = [], templateId, fromEmail = 'default@exam
 
     try {
       await sgMail.send(msg);
-      console.log(`✅ Sent batch of ${batch.length}`);
+      logger.info(`✅ Sent batch of ${batch.length}`);
     } catch (error) {
-      console.error('❌ Batch failed:', error.response?.body || error.message);
+      logger.error(`❌ Batch failed:', ${error.response?.body || error.message}`);
 
       // Retry individually
       await Promise.allSettled(batch.map(async (r) => {
@@ -69,9 +70,9 @@ async function sendEmails(recipients = [], templateId, fromEmail = 'default@exam
             },
           };
           await sgMail.send(individualMsg);
-          console.log(`✅ Retried & sent to ${r.email}`);
+          logger.info(`✅ Retried & sent to ${r.email}`);
         } catch (err) {
-          console.error(`❌ Failed to send to ${r.email}:`, err.response?.body || err.message);
+          logger.error(`❌ Failed to send to ${r.email}: ${err.response?.body || err.message}`);
         }
       }));
     }
