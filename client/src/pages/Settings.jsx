@@ -317,16 +317,16 @@ export default function Settings() {
 
     return (
         <div className="min-h-screen theme-bg px-4 py-6 sm:p-6">
-            {error && (
-                <div className="p-3 bg-red-100 text-red-800 rounded">
-                    ⚠️ {error}
-                </div>
-            )}
             <div className="max-w-4xl mx-auto">
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
                     <h1 className="text-2xl font-bold text-black">Settings</h1>
                 </div>
+                {error && (
+                    <div className="p-3 bg-red-100 text-red-800 rounded">
+                        ⚠️ {error}
+                    </div>
+                )}
 
                 {!loadingUsage && (
                     <div className="mt-6">
@@ -505,7 +505,7 @@ export default function Settings() {
                                 </h2>
                                 <p className="text-lg mb-4">
                                     {status === 'active'
-                                        ? `✅ ${user.subscription.type[0].toUpperCase() + user.subscription.type.slice(1)} — Active`
+                                        ? `✅ ${user?.subscription?.type[0].toUpperCase() + user?.subscription?.type.slice(1)} — Active`
                                         : status === 'past_due'
                                             ? '⚠️ Payment Past Due'
                                             : status === 'canceled'

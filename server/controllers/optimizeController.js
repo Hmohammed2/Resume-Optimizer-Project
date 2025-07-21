@@ -413,7 +413,6 @@ async function createOptimization(req, res) {
 
   // 4) Get current usage but do *not* increment yet
   const today = new Date(new Date().setUTCHours(0, 0, 0, 0));
-
   let used = 0;
 
   if (plan === 'pro') {
@@ -430,8 +429,13 @@ async function createOptimization(req, res) {
 
     used = result.length > 0 ? result[0].total : 0;
   } else {
-    const usageDoc = await Usage.findOne({ key, date: today });
-    used = usageDoc?.count || 0;
+    if (!isSignedIn) {
+      // Guest logic: count all-time usage
+      used = await Usage.getGuestUsage(key);
+    } else {
+      const usageDoc = await Usage.findOne({ key, date: today });
+      used = usageDoc?.count || 0;
+    }
   }
 
   if (plan === 'free' && used >= freeLimit) {
@@ -519,7 +523,14 @@ ${jobDescription}
       }
     }
 
-    await Usage.increment(key);
+    if (isSignedIn) {
+      await Usage.increment(key);
+    } else {
+      await Usage.incrementForGuest(key);
+    }
+    // log the usage
+    logger.info(`Usage incremented for ${key}. Plan: ${plan}, Used: ${used + 1}/${plan === 'pro' ? proMonthly : freeLimit}`);
+    
     // send back the structured object
     res.status(200).json(parsed);
 

@@ -33,6 +33,20 @@ UsageSchema.statics.increment = async function(key) {
   return usage.count;
 };
 
+UsageSchema.statics.incrementForGuest = async function(key) {
+  const usage = await this.findOneAndUpdate(
+    { key }, // only track by key
+    { $inc: { count: 1 }, $set: { date: new Date() } }, // update date just for record keeping
+    { upsert: true, new: true }
+  );
+  return usage.count;
+};
+
+UsageSchema.statics.getGuestUsage = async function(key) {
+  const usage = await this.findOne({ key });
+  return usage?.count || 0;
+};
+
 // Decrement the usage count (for rollback)
 UsageSchema.statics.decrement = async function(key) {
   const today = new Date(new Date().setUTCHours(0, 0, 0, 0));
