@@ -545,7 +545,7 @@ ${jobDescription}
       parsed = JSON.parse(candidate);
     } catch (jsonErr) {
       // Retry with larger max_tokens in case of truncation
-      logger.warn("JSON parsing failed, retrying with 1200 tokens...");
+      logger.warn("JSON parsing failed, retrying with 1500 tokens...");
 
       // Retry the generation
       completion = await generateCompletion(1200, model, messages);
