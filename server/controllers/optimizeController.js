@@ -411,6 +411,93 @@ async function generateCompletion(maxTokens, model, messages) {
   });
 }
 
+// 1️⃣ Define the function schema once
+const tools = [
+  {
+    type: "function",
+    function: {
+      name: "optimize_resume",
+      description: "Optimize a resume and job description for better matching",
+      schema: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          Contact: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              Name: { type: "string", description: "The full name of the candidate." },
+              Email: { type: "string", description: "The email address of the candidate.", format: "email" },
+              Phone: { type: "string", description: "The phone number of the candidate." },
+              Links: {
+                type: "array",
+                description: "Relevant profile links such as LinkedIn or GitHub.",
+                items: { type: "string" }  // <-- Removed "format": "uri"
+              }
+            },
+            required: ["Name", "Email", "Phone", "Links"]
+          },
+          ProfessionalSummary: { type: "string", description: "A concise professional summary." },
+          Experience: {
+            type: "array",
+            description: "A list of professional experiences.",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                company: { type: "string", description: "Company name." },
+                title: { type: "string", description: "Job title or role." },
+                dates: { type: "string", description: "Employment dates." },
+                bullets: {
+                  type: "array",
+                  items: { type: "string" },
+                  description: "Key accomplishments or responsibilities."
+                }
+              },
+              required: ["company", "title", "bullets", "dates"]
+            }
+          },
+          Education: {
+            type: "array",
+            description: "Educational qualifications.",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                institution: { type: "string", description: "Institution name." },
+                degree: { type: "string", description: "Degree or certification." },
+                dates: { type: "string", description: "Study duration." }
+              },
+              required: ["institution", "degree", "dates"]
+            }
+          },
+          Skills: { type: "array", items: { type: "string" }, description: "Key professional skills." },
+          Certifications: { type: "array", items: { type: "string" }, description: "Relevant certifications." },
+          CoverLetter: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              ContactInfo: { type: "string", description: "Greeting or header." },
+              MainBody: { type: "array", items: { type: "string" }, description: "Cover letter paragraphs." },
+              Closing: { type: "string", description: "Closing line with signature." }
+            },
+            required: ["ContactInfo", "MainBody", "Closing"]
+          }
+        },
+        required: [
+          "Contact",
+          "ProfessionalSummary",
+          "Experience",
+          "Education",
+          "Skills",
+          "Certifications",
+          "CoverLetter"
+        ]
+      }
+    }
+  }
+];
+
 async function createOptimization(req, res) {
   const { resume, jobDescription } = req.body;
   if (!resume || !jobDescription) {
@@ -475,111 +562,70 @@ async function createOptimization(req, res) {
   // pick model
   const model = plan === 'pro' ? 'gpt-4o' : 'gpt-4o-mini';
 
+  // --- Pre‑trim inputs to 1,000 chars each to save tokens ---
+  const trimmedResume = resume.slice(0, 2500).trim();
+  const trimmedJob = jobDescription.slice(0, 2000).trim();
+
+  // --- Build the minimal prompts ---
+  const messages = [
+    { role: "system", content: "Optimize the resume and job description via the optimize_resume function." },
+    { role: "user", content: `Resume:\n${trimmedResume}\n\nJob Description:\n${trimmedJob}` }
+  ];
+
   try {
-    const messages = [
-      {
-        role: "system",
-        content: `
-You are an expert resume writer.  When given a raw resume + job description, you will:
-1. Rewrite the resume to tailor it to the job.
-2. Generate a cover letter.
-
-**You MUST output the OPTIMIZED RESUME as JSON** with exactly these keys, in this order:
-  - "Contact" (object with keys: "Name", "Email", "Phone", and "Links" [array of URLs such as LinkedIn/GitHub])
-  - "ProfessionalSummary"  (single string)
-  - "Experience"     (array of { company, title, dates, bullets[] })
-  - "Education"      (array of { institution, degree, dates })
-  - "Skills"         (array of strings)
-  - "Certifications" (array of strings, can be empty)
-
-  **Rules for Contact:**
-- Extract the full name as "Name".
-- Extract email address and phone number if available.
-- Put all other links (LinkedIn, GitHub, portfolio, etc.) into the "Links" array.
-
-Then a top‑level key "CoverLetter" with this structure:
-  {
-    "ContactInfo": "string with greeting or contact information",
-    "MainBody": ["array of paragraphs, each as a string"],
-    "Closing": "closing sentence such as 'Sincerely, John Doe'"
-  }
-
-**Cover Letter Structure Rules:**
-- Put the greeting and opening line in "ContactInfo".
-- Put ONLY the main paragraphs of the letter (without the closing) in "MainBody".
-- Put the final closing/sign-off (e.g., "Sincerely, John Doe") in "Closing".
-
-**IMPORTANT:** Output only raw JSON without any Markdown or code blocks.
-**Do NOT include any other keys or free text.** Strict JSON only.`
-      },
-      {
-        role: "user",
-        content: `
-Here is the raw resume:
----
-${resume}
-
-Here is the job description:
----
-${jobDescription}
-`
+    const response = await openai.chat.completions.create({
+      model,
+      messages,
+      max_completion_tokens: 1500,
+      temperature: 0.3,
+      response_format: {
+        type: "json_schema",
+        json_schema: {
+          name: "optimize_resume_schema",
+          strict: true,  // enforce schema validation
+          schema: tools[0].function.schema
+        }
       }
-    ];
+    });
 
-    let completion = await generateCompletion(700, model, messages);
-
-    let text = completion.choices?.[0]?.message?.content;
-    if (!text) throw new Error("Empty response from OpenAI");
-
-    // Attempt to parse JSON
+    const msg = response.choices[0].message;
+    
     let parsed;
-    try {
-      // 1) Remove fences
-      let candidate = cleanJSONResponse(text);
-      // 2) If it still doesn’t *look* like pure JSON, extract the blob
-      if (!candidate.trim().startsWith('{') || !candidate.trim().endsWith('}')) {
-        candidate = extractJSONBlob(text);
-      }
-
-      // 3) Parse!
-      parsed = JSON.parse(candidate);
-    } catch (jsonErr) {
-      // Retry with larger max_tokens in case of truncation
-      logger.warn("JSON parsing failed, retrying with 1500 tokens...");
-
-      // Retry the generation
-      completion = await generateCompletion(1200, model, messages);
-      text = completion.choices?.[0]?.message?.content;
-      if (!text) throw new Error("Empty response on retry");
-
-      // Clean & extract again before parsing
-      let candidate = cleanJSONResponse(text);
-      if (!candidate.startsWith('{') || !candidate.endsWith('}')) {
-        candidate = extractJSONBlob(text);
-      }
-      parsed = JSON.parse(candidate);
-    }
-
-    // Increment usage
-    if (isSignedIn) {
-      await Usage.increment(key, completion.usage);
+    if (msg.tool_calls && msg.tool_calls.length > 0) {
+      // The model returned a function call. Parse its arguments as JSON.
+      const argsStr = msg.tool_calls[0].function.arguments;
+      console.log("Function call arguments string:", argsStr);
+      parsed = JSON.parse(argsStr);
+    } else if (msg.content) {
+      // The model returned direct content (JSON string). Parse it.
+      parsed = JSON.parse(msg.content);
     } else {
-      await Usage.incrementForGuest(key, completion.usage);
+      throw new Error("No content or function call in response.");
+    }
+    
+    if (!parsed || typeof parsed !== 'object') {
+      throw new Error("Invalid JSON response from OpenAI");
     }
 
-    // Log usage
-    const usageInfo = completion.usage || {};
+    // --- Usage Logging (use response.usage, not `completion.usage`) ---
+    if (isSignedIn) {
+      await Usage.increment(key, response.usage);
+    } else {
+      await Usage.incrementForGuest(key, response.usage);
+    }
     logger.info(
-      `Usage incremented for ${key}. Plan: ${plan}, Used: ${used + 1}/${plan === "pro" ? proMonthly : freeLimit}, Tokens: ${JSON.stringify(usageInfo)}`
+      `Usage incremented for ${key}. Plan: ${plan}, ` +
+      `Tokens: ${JSON.stringify(response.usage)}`
     );
 
+    // --- Record GDPR‑safe Optimization doc ---
     await Optimization.create({
       usageKey: key,
       plan,
       tokens: {
-        inputTokens: completion.usage?.prompt_tokens || 0,
-        outputTokens: completion.usage?.completion_tokens || 0,
-        totalTokens: completion.usage?.total_tokens || 0
+        inputTokens: response.usage.prompt_tokens,
+        outputTokens: response.usage.completion_tokens,
+        totalTokens: response.usage.total_tokens
       },
       requestMeta: {
         resumeLength: resume.length,

@@ -279,6 +279,12 @@ export default function Optimizer() {
                                 value={resume}
                                 onChange={(e) => setResume(e.target.value)}
                             />
+                            <p className="text-xs text-gray-400 mt-1">
+                                {resume.length}/2500 characters
+                            </p>
+                            <p className="text-xs text-gray-500 mt-1">
+                                * For best results, ensure your resume input is below <strong>2500 characters</strong>.
+                            </p>
                         </div>
 
                         <div>
@@ -289,6 +295,9 @@ export default function Optimizer() {
                                 value={jobDescription}
                                 onChange={(e) => setJobDescription(e.target.value)}
                             />
+                            <p className="text-xs text-gray-400 mt-1">
+                                {jobDescription.length}/2500 characters
+                            </p>
                         </div>
                     </div>
 
@@ -416,17 +425,20 @@ export default function Optimizer() {
                                 </div>
                             </div>
                             <div className="flex flex-col sm:flex-row gap-2">
-                                <button className="flex-1 flex items-center justify-center px-4 py-2 bg-green-600 hover:bg-green-800 text-white rounded-lg">
+                                <button className="cursor-pointer flex-1 flex items-center justify-center px-4 py-2 bg-green-600 hover:bg-green-800 text-white rounded-lg"
+                                    onClick={downloadResumePDF}>
                                     <DownloadCloud className="mr-2 h-5 w-5" />
                                     Download Resume PDF
                                 </button>
 
-                                <button className="flex-1 flex items-center justify-center px-4 py-2 bg-amber-600 hover:bg-amber-800 text-white rounded-lg">
+                                <button className="cursor-pointer flex-1 flex items-center justify-center px-4 py-2 bg-amber-600 hover:bg-amber-800 text-white rounded-lg"
+                                    onClick={downloadCoverPDF}>
                                     <FileText className="mr-2 h-5 w-5" />
                                     Download Cover Letter PDF
                                 </button>
 
-                                <button className="flex-1 flex items-center justify-center px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg">
+                                <button className="cursor-pointer flex-1 flex items-center justify-center px-4 py-2 bg-blue-600 hover:bg-blue-800 text-white rounded-lg"
+                                    onClick={downloadDOCX}>
                                     <FileArchive className="mr-2 h-5 w-5" />
                                     Download Docx
                                 </button>
