@@ -568,8 +568,14 @@ async function createOptimization(req, res) {
 
   // --- Build the minimal prompts ---
   const messages = [
-    { role: "system", content: "Optimize the resume and job description via the optimize_resume function." },
-    { role: "user", content: `Resume:\n${trimmedResume}\n\nJob Description:\n${trimmedJob}` }
+    {
+      role: "system",
+      content: "You are an expert career coach and ATS resume optimizer. Use the optimize_resume function to improve both the resume and cover letter. Ensure they naturally include the most relevant keywords, skills, and phrases from the job description while maintaining a professional, human tone and avoiding keyword stuffing."
+    },
+    {
+      role: "user",
+      content: `Here is the resume and job description to optimize.\n\nResume:\n${trimmedResume}\n\nJob Description:\n${trimmedJob}`
+    }
   ];
 
   try {
@@ -589,7 +595,7 @@ async function createOptimization(req, res) {
     });
 
     const msg = response.choices[0].message;
-    
+
     let parsed;
     if (msg.tool_calls && msg.tool_calls.length > 0) {
       // The model returned a function call. Parse its arguments as JSON.
@@ -602,7 +608,7 @@ async function createOptimization(req, res) {
     } else {
       throw new Error("No content or function call in response.");
     }
-    
+
     if (!parsed || typeof parsed !== 'object') {
       throw new Error("Invalid JSON response from OpenAI");
     }
