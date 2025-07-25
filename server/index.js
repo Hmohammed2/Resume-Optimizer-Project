@@ -33,7 +33,7 @@ const corsOptions = {
 const port = 7777;
 const app = express();
 
-app.set("trust proxy", 1);
+app.set("trust proxy", true); // Trust Cloudflare / reverse proxy headers
 app.use(cors(corsOptions));
 app.use(cookieParser())
 

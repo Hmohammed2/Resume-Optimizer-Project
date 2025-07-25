@@ -27,22 +27,30 @@ const authMiddleware = (req, res, next) => {
 };
 
 const optionalAuth = (req, res, next) => {
+    // 1) Extract token from cookies or Authorization header
     const raw = req.cookies?.token || req.header('Authorization')?.replace(/^Bearer\s+/, '');
 
-    // 1) If JWT is present and valid, treat as signed-in user
+    // 2) Determine real client IP (Cloudflare / Proxy aware)
+    const realIp = req.headers['cf-connecting-ip']
+        || (req.headers['x-forwarded-for']?.split(',')[0]?.trim())
+        || req.ip
+        || req.connection?.remoteAddress
+        || 'unknown';
+
+    // 3) If JWT is present and valid, treat as signed-in user
     if (raw) {
         try {
             const payload = jwt.verify(raw, process.env.JWT_SECRET_TOKEN);
             req.user = { _id: String(payload.userId || payload.sub) };
-            logger.info(`optionalAuth – token valid, userId: ${req.user._id}`);
+            logger.info(`optionalAuth – token valid, userId: ${req.user._id}, IP: ${realIp}`);
         } catch (err) {
-            logger.warn(`optionalAuth – invalid token, continuing as guest: ${err.message}`);
+            logger.warn(`optionalAuth – invalid token, continuing as guest. IP: ${realIp}. Error: ${err.message}`);
         }
     } else {
-        logger.info('optionalAuth – no token, continuing as guest');
+        logger.info(`optionalAuth – no token, continuing as guest. IP: ${realIp}`);
     }
 
-    // 2) If signed-in, use user._id
+    // 4) Determine usage key
     if (req.user) {
         req.isSignedIn = true;
         req.usageKey = req.user._id;
@@ -50,17 +58,16 @@ const optionalAuth = (req, res, next) => {
         req.isSignedIn = false;
         let guestId = req.cookies?.guestUsageId;
 
-        // Generate a fingerprint based on IP + User-Agent
-        const ip = req.ip || req.connection?.remoteAddress;
+        // Generate a fingerprint based on real IP + User-Agent
         const userAgent = req.headers['user-agent'] || 'unknown';
-        const ipFingerprint = `${ip}-${userAgent}`;
+        const ipFingerprint = `${realIp}-${userAgent}`;
 
-        // If no guest cookie exists, reuse IP fingerprint as key
+        // If no guest cookie exists, use IP fingerprint
         if (!guestId) {
-            guestId = ipFingerprint; // fallback to IP-UA fingerprint
+            guestId = ipFingerprint;
             logger.info(`optionalAuth – no guestId cookie, using IP-UA fingerprint: ${guestId}`);
 
-            // Still set a guest cookie for continuity
+            // Set guest cookie for future requests
             res.cookie('guestUsageId', guestId, {
                 maxAge: 365 * 24 * 60 * 60 * 1000,
                 httpOnly: true,
@@ -68,9 +75,11 @@ const optionalAuth = (req, res, next) => {
             });
         }
 
-        // The usageKey is now consistent across browsers with same IP + UA
-        req.usageKey = `${ipFingerprint}`;
+        req.usageKey = guestId;
     }
+
+    // Attach real IP for downstream usage
+    req.realIp = realIp;
 
     next();
 };
