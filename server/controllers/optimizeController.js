@@ -385,30 +385,67 @@ async function exportDocx(req, res) {
   res.send(buffer);
 }
 
-function cleanJSONResponse(text) {
-  // strip code fences
-  return text
-    .replace(/```(?:json)?\s*/gi, '')
-    .replace(/```\s*/g, '')
-    .trim();
-}
+async function extractKeywords(req, res) {
+  const { jobDescription } = req.body;
+  if (!jobDescription) return res.status(400).json({ error: "Job description missing." });
 
-function extractJSONBlob(text) {
-  const start = text.indexOf('{');
-  const end = text.lastIndexOf('}');
-  if (start === -1 || end === -1) {
-    throw new Error("No JSON object found in response.");
+  const key = req.usageKey; // from optionalAuth
+  const isSignedIn = req.isSignedIn;
+
+  // Check subscription
+  let plan = 'free';
+  if (isSignedIn) {
+    const user = await User.findById(key)
+      .populate({ path: 'subscription', options: { sort: { current_period_end: -1 }, limit: 1 }, select: 'subscription_type' })
+      .lean({ virtuals: true });
+    plan = user.subscription?.[0]?.subscription_type || 'free';
   }
-  return text.slice(start, end + 1);
-}
 
-async function generateCompletion(maxTokens, model, messages) {
-  return await openai.chat.completions.create({
-    model,
-    messages,
-    temperature: 0.3,
-    max_completion_tokens: maxTokens
-  });
+  // Limit keywords
+  const keywordLimit = plan === 'pro' ? 10 : 5;
+
+  try {
+    const messages = [
+      {
+        role: "system",
+        content: `You are an expert job description analyzer. Extract the most relevant skills, tools, and role keywords.`
+      },
+      {
+        role: "user",
+        content: `Extract the top ${keywordLimit} keywords (skills, technologies, and role-related terms) from this job description and return them as a JSON array:\n\n${jobDescription}`
+      }
+    ];
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages,
+      max_completion_tokens: 200,
+      temperature: 0,
+      response_format: {
+        type: "json_schema",
+        json_schema: {
+          name: "keywords_schema",
+          schema: {
+            type: "object",
+            properties: {
+              topKeywords: {
+                type: "array",
+                description: `Top ${keywordLimit} keywords extracted from the job description`,
+                items: { type: "string" }
+              }
+            },
+            required: ["topKeywords"],
+          }
+        }
+      }
+    });
+
+    const keywords = JSON.parse(response.choices[0].message.content);
+    res.status(200).json(keywords);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ error: "Failed to extract keywords." });
+  }
 }
 
 // 1️⃣ Define the function schema once
@@ -432,15 +469,18 @@ const tools = [
               Links: {
                 type: "array",
                 description: "Relevant profile links such as LinkedIn or GitHub.",
-                items: { type: "string" }  // <-- Removed "format": "uri"
+                items: { type: "string" }
               }
             },
             required: ["Name", "Email", "Phone", "Links"]
           },
-          ProfessionalSummary: { type: "string", description: "A concise professional summary." },
+          ProfessionalSummary: {
+            type: "string",
+            description: "A concise, rewritten professional summary that integrates relevant keywords naturally."
+          },
           Experience: {
             type: "array",
-            description: "A list of professional experiences.",
+            description: "A list of professional experiences with tailored bullet points.",
             items: {
               type: "object",
               additionalProperties: false,
@@ -451,10 +491,15 @@ const tools = [
                 bullets: {
                   type: "array",
                   items: { type: "string" },
-                  description: "Key accomplishments or responsibilities."
+                  description: "Original key accomplishments or responsibilities."
+                },
+                optimizedBullets: {
+                  type: "array",
+                  items: { type: "string" },
+                  description: "Rewritten bullet points with relevant keywords integrated for ATS optimization."
                 }
               },
-              required: ["company", "title", "bullets", "dates"]
+              required: ["company", "title", "dates", "optimizedBullets", "bullets"]
             }
           },
           Education: {
@@ -471,8 +516,16 @@ const tools = [
               required: ["institution", "degree", "dates"]
             }
           },
-          Skills: { type: "array", items: { type: "string" }, description: "Key professional skills." },
-          Certifications: { type: "array", items: { type: "string" }, description: "Relevant certifications." },
+          Skills: {
+            type: "array",
+            items: { type: "string" },
+            description: "Key professional skills, rewritten with priority keywords where possible."
+          },
+          Certifications: {
+            type: "array",
+            items: { type: "string" },
+            description: "Relevant certifications."
+          },
           CoverLetter: {
             type: "object",
             additionalProperties: false,
@@ -482,6 +535,18 @@ const tools = [
               Closing: { type: "string", description: "Closing line with signature." }
             },
             required: ["ContactInfo", "MainBody", "Closing"]
+          },
+          Analysis: {
+            type: "object",
+            description: "Analysis of resume-keyword match.",
+            additionalProperties: false,
+            properties: {
+              matchScore: { type: "number", description: "Match score (0-100)." },
+              keywordsFound: { type: "array", items: { type: "string" }, description: "Keywords found in the resume." },
+              keywordsMissing: { type: "array", items: { type: "string" }, description: "Keywords not found in the resume." },
+              topKeywords: { type: "array", items: { type: "string" }, description: "Top 10 target keywords." }
+            },
+            required: ["matchScore", "keywordsFound", "keywordsMissing", "topKeywords"]
           }
         },
         required: [
@@ -491,36 +556,40 @@ const tools = [
           "Education",
           "Skills",
           "Certifications",
-          "CoverLetter"
+          "CoverLetter",
+          "Analysis"
         ]
       }
     }
   }
 ];
 
+
+
 async function createOptimization(req, res) {
-  const { resume, jobDescription } = req.body;
-  if (!resume || !jobDescription) {
-    return res.status(400).json({ error: "Missing resume or job description" });
+  const { resume, keywords } = req.body;
+  if (!resume || !Array.isArray(keywords) || keywords.length === 0) {
+    return res.status(400).json({ error: "Missing resume or keywords" });
   }
+
   // 1) Use the values injected by optionalAuth
-  const key = req.usageKey;         // either user._id or guestUsageId cookie
+  const key = req.usageKey;
   const isSignedIn = req.isSignedIn;
 
   // Quotas
-  const freeLimit = isSignedIn ? 3 : 1;   // signed in get 3, guests get 1
+  const freeLimit = isSignedIn ? 3 : 1;
   const proMonthly = 50;
+
 
   // Determine user’s plan
   let plan = 'free';
   if (isSignedIn) {
     const user = await User.findById(key)
-      // Assuming you've defined a virtual populate called "subscription"
       .populate({
         path: 'subscription',
-        options: { sort: { current_period_end: -1 }, limit: 1 }, // latest subscription
-        select: 'subscription_type current_period_end'  // select only needed fields
-      }) // select only needed fields })
+        options: { sort: { current_period_end: -1 }, limit: 1 },
+        select: 'subscription_type current_period_end'
+      })
       .lean({ virtuals: true });
     plan = user.subscription?.[0]?.subscription_type || 'free';
   }
@@ -533,18 +602,12 @@ async function createOptimization(req, res) {
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const result = await Usage.aggregate([
-      {
-        $match: { key, date: { $gte: startOfMonth } },
-      },
-      {
-        $group: { _id: null, total: { $sum: "$count" } },
-      },
+      { $match: { key, date: { $gte: startOfMonth } } },
+      { $group: { _id: null, total: { $sum: "$count" } } },
     ]);
-
     used = result.length > 0 ? result[0].total : 0;
   } else {
     if (!isSignedIn) {
-      // Guest logic: count all-time usage
       used = await Usage.getGuestUsage(key);
     } else {
       const usageDoc = await Usage.findOne({ key, date: today });
@@ -559,24 +622,52 @@ async function createOptimization(req, res) {
     return res.status(403).json({ error: 'Monthly rate limit reached!.' });
   }
 
-  // pick model
   const model = plan === 'pro' ? 'gpt-4o' : 'gpt-4o-mini';
+  const optimizationInstruction = plan === 'pro'
+    ? "Fully optimize the resume for maximum ATS alignment using all 10 keywords."
+    : "Perform only partial optimization (about 75% of possible improvements). Use only the top 5 keywords and keep the majority of the original resume unchanged.";
 
-  // --- Pre‑trim inputs to 1,000 chars each to save tokens ---
+  // --- Pre-trim resume for token efficiency ---
   const trimmedResume = resume.slice(0, 4000).trim();
-  const trimmedJob = jobDescription.slice(0, 2500).trim();
+  
+  const maxKeywords = plan === "pro" ? 10 : 5;
+  const limitedKeywords = keywords.slice(0, maxKeywords);
+  const keywordList = limitedKeywords.join(", ");
 
-  // --- Build the minimal prompts ---
+  // --- Build prompt with keywords ---
   const messages = [
     {
       role: "system",
-      content: "You are an expert career coach and ATS resume optimizer. Use the optimize_resume function to improve both the resume and cover letter. Ensure they naturally include the most relevant keywords, skills, and phrases from the job description while maintaining a professional, human tone and avoiding keyword stuffing."
+      content: `You are an expert career coach and ATS resume optimizer.
+Use the optimize_resume function to rewrite and improve the resume, focusing on the Experience section, Professional Summary, and Skills.
+For the Experience section, rewrite each bullet point to better reflect the target keywords, while keeping the tone natural and achievement-focused.
+Ensure keywords are contextually integrated, not just listed.
+${optimizationInstruction}
+
+Also include:
+- matchScore (0-100) based on keyword integration and alignment.
+- keywordsFound and keywordsMissing compared to the provided keywords.
+
+IMPORTANT: For free users, do not exceed 75% match score.`
     },
     {
       role: "user",
-      content: `Here is the resume and job description to optimize.\n\nResume:\n${trimmedResume}\n\nJob Description:\n${trimmedJob}`
+      content: `Here is the candidate's resume and the target keywords for optimization:
+    
+Resume:
+${trimmedResume}
+
+Target Keywords:
+${keywordList}
+
+Please rewrite the Experience section bullet points by embedding relevant keywords where appropriate, without altering the meaning of the accomplishments.
+For example:
+- Original: "Managed CI/CD pipelines."
+- Improved: "Managed CI/CD pipelines using Azure DevOps and Terraform to automate deployments."
+`
     }
   ];
+
 
   try {
     const response = await openai.chat.completions.create({
@@ -588,7 +679,7 @@ async function createOptimization(req, res) {
         type: "json_schema",
         json_schema: {
           name: "optimize_resume_schema",
-          strict: true,  // enforce schema validation
+          strict: true,
           schema: tools[0].function.schema
         }
       }
@@ -598,12 +689,9 @@ async function createOptimization(req, res) {
 
     let parsed;
     if (msg.tool_calls && msg.tool_calls.length > 0) {
-      // The model returned a function call. Parse its arguments as JSON.
       const argsStr = msg.tool_calls[0].function.arguments;
-      console.log("Function call arguments string:", argsStr);
       parsed = JSON.parse(argsStr);
     } else if (msg.content) {
-      // The model returned direct content (JSON string). Parse it.
       parsed = JSON.parse(msg.content);
     } else {
       throw new Error("No content or function call in response.");
@@ -613,18 +701,20 @@ async function createOptimization(req, res) {
       throw new Error("Invalid JSON response from OpenAI");
     }
 
-    // --- Usage Logging (use response.usage, not `completion.usage`) ---
+    // CAP MATCH SCORE FOR FREE USERS
+    if (plan === "free" && parsed.Analysis) {
+      parsed.Analysis.matchScore = Math.min(
+        parsed.Analysis.matchScore,
+        75
+      );
+    }
+
     if (isSignedIn) {
       await Usage.increment(key, response.usage);
     } else {
       await Usage.incrementForGuest(key, response.usage);
     }
-    logger.info(
-      `Usage incremented for ${key}. Plan: ${plan}, ` +
-      `Tokens: ${JSON.stringify(response.usage)}`
-    );
 
-    // --- Record GDPR‑safe Optimization doc ---
     await Optimization.create({
       usageKey: key,
       plan,
@@ -635,10 +725,12 @@ async function createOptimization(req, res) {
       },
       requestMeta: {
         resumeLength: resume.length,
-        jobDescriptionLength: jobDescription.length
+        keywordsCount: keywords.length
       }
     });
-    // send back the structured object
+
+    logger.info(`Optimization created for user ${key} with plan ${plan}. Tokens used: ${response.usage.total_tokens}`);
+
     res.status(200).json(parsed);
 
   } catch (err) {
@@ -649,4 +741,5 @@ async function createOptimization(req, res) {
   }
 }
 
-module.exports = { createOptimization, importResume, exportDocx, exportPdfResume, exportPdfCoverLetter };
+
+module.exports = { createOptimization, importResume, exportDocx, exportPdfResume, exportPdfCoverLetter, extractKeywords };

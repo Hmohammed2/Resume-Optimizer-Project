@@ -4,10 +4,9 @@ import { useAuth } from "../components/contexts/AuthContext";
 import { useAlert } from "../components/contexts/AlertContext";
 
 const Pricing = () => {
-
-    const navigate = useNavigate()
-    const { user } = useAuth()
-    const { showAlert } = useAlert()
+    const navigate = useNavigate();
+    const { user } = useAuth();
+    const { showAlert } = useAlert();
 
     const handlePayment = async (subscriptionType) => {
         try {
@@ -15,23 +14,14 @@ const Pricing = () => {
                 `${import.meta.env.VITE_BACKEND_URL}/api/payments/create-checkout-session`,
                 {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                        userId: user.userId,
-                        subscriptionType,
-                    }),
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ userId: user.userId, subscriptionType }),
                 }
             );
 
-            if (!response.ok) {
-                throw new Error("Server responded with an error");
-            }
+            if (!response.ok) throw new Error("Server responded with an error");
 
             const data = await response.json();
-            console.log("Response data:", data);
-
             if (data.url) {
                 window.location.href = data.url;
             } else {
@@ -46,13 +36,14 @@ const Pricing = () => {
     const plans = [
         {
             name: "Free",
-            description: "Ideal for job seekers who want to try resume optimization with limited access.",
+            description:
+                "Great for trying out AI resume optimization with limited features.",
             price: 0,
             features: [
-                "Optimize 3 resumes per month",
-                "Basic AI suggestions",
-                "Tailored cover letter generation",
-                "Download optimized resumes as PDF/Docx"
+                "Optimize up to 3 resumes per month",
+                "Basic AI suggestions (up to 75% match score)",
+                "Basic keyword check (top 5 keywords)",
+                "Download optimized resumes as PDF/DOCX",
             ],
             bgColor: "bg-gray-800",
             hoverColor: "hover:bg-gray-700",
@@ -63,11 +54,15 @@ const Pricing = () => {
         },
         {
             name: "Pro",
-            description: "For professionals looking to fully optimize their resumes and stand out in job applications.",
+            description:
+                "For serious job seekers who want 90%+ job-resume match, full keyword analysis, and unlimited AI optimization.",
             price: 5.99,
             features: [
-                "Optimize 50 resumes per month",
-                "Priority access to new AI features"
+                "Optimize up to 50 resumes per month",
+                "Advanced AI suggestions (90%+ match score)",
+                "Full keyword analysis (Top 10 keywords + missing keywords)",
+                "Unlimited bullet rewrites",
+                "Priority access to new AI features",
             ],
             bgColor: "bg-[#D4AF37]",
             hoverColor: "hover:bg-[#B8962E]",
@@ -80,51 +75,45 @@ const Pricing = () => {
 
     const benefitList = [
         "Monthly Resume Optimizations",
-        "Download Resume (PDF/DOCX)"
+        "Resume-Job Match %",
+        "Keyword Analysis",
+        "Download Resume (PDF/DOCX)",
     ];
 
     const benefitsData = {
-        "Free": [
-            "3 per month",
-            "Not available",
-        ],
-        "Pro": [
-            "50 per month",
-            "Available",
-        ]
+        Free: ["3 per month", "Up to 75%", "Top 5 keywords only", "Available"],
+        Pro: ["50 per month", "90%+ match", "Top 10 + Missing Keywords", "Available"],
     };
 
     const faqs = [
         {
             question: "Can I cancel my plan?",
-            answer: "Yes, you can upgrade or cancel your plan at any time from your account settings.",
+            answer: "Yes, you can upgrade or cancel your plan anytime from account settings.",
         },
         {
             question: "Are there any hidden fees?",
-            answer: "No, all fees are transparent and listed in the subscription pricing.",
+            answer: "No, all fees are transparent and listed in the pricing section.",
         },
         {
             question: "Do you offer refunds?",
-            answer: "Refunds are offered by first contacting us to look into your claim",
+            answer: "Refunds are offered by first contacting us to review your claim.",
         },
         {
             question: "How is support provided?",
-            answer: "Support is provided based on your plan. Free users have access to community support, while Pro users have email support with faster response times.",
+            answer: "Free users have community support, while Pro users have priority email support.",
         },
     ];
 
     const [openFAQ, setOpenFAQ] = useState(null);
-
-    const toggleFAQ = (index) => {
-        setOpenFAQ(openFAQ === index ? null : index);
-    };
+    const toggleFAQ = (index) => setOpenFAQ(openFAQ === index ? null : index);
 
     return (
         <main className="pt-20 pb-16 min-h-screen overflow-y-auto">
             <div className="flex flex-col items-center justify-start p-6 theme-bg">
                 {/* Plans */}
-                <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 max-w-7xl mb-10`}>
-                    {plans.filter(plan => !(user && plan.subscriptionType === "free"))
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-7xl mb-10">
+                    {plans
+                        .filter((plan) => !(user && plan.subscriptionType === "free"))
                         .map((plan, index) => (
                             <div
                                 key={index}
@@ -134,9 +123,9 @@ const Pricing = () => {
                                 <p className="mt-2 text-gray-600">{plan.description}</p>
                                 <div className="mt-4">
                                     <p className="text-4xl font-bold text-gray-800">
-                                        {typeof plan.price === "string" ? plan.price : `£${plan.price}`}
+                                        {plan.price === 0 ? "Free" : `£${plan.price}`}
                                     </p>
-                                    {typeof plan.price !== "string" && (
+                                    {plan.price > 0 && (
                                         <p className="text-sm text-gray-500">per month</p>
                                     )}
                                 </div>
@@ -177,42 +166,42 @@ const Pricing = () => {
                         ))}
                 </div>
 
+                {/* Plan Comparison */}
                 <h1 className="text-gray-800 text-2xl py-10 font-bold">Plan Comparison</h1>
                 <div className="overflow-x-auto bg-white rounded-lg shadow-lg w-full max-w-7xl">
                     <table className="table-auto w-full border-collapse border border-gray-300">
                         <thead>
                             <tr>
                                 <th className="px-4 py-2 border border-gray-300 bg-gray-100">Benefit</th>
-                                {Object.keys(benefitsData).filter(plan => !(user && plan === "Standard"))
-                                    .map((plan, index) => (
-                                        <th
-                                            key={index}
-                                            className="px-4 py-2 border border-gray-300 bg-gray-100"
-                                        >
-                                            {plan}
-                                        </th>
-                                    ))}
+                                {Object.keys(benefitsData).map((plan, index) => (
+                                    <th
+                                        key={index}
+                                        className="px-4 py-2 border border-gray-300 bg-gray-100"
+                                    >
+                                        {plan}
+                                    </th>
+                                ))}
                             </tr>
                         </thead>
                         <tbody>
                             {benefitList.map((benefit, index) => (
                                 <tr key={index}>
                                     <td className="px-4 py-2 border border-gray-300">{benefit}</td>
-                                    {Object.keys(benefitsData).filter(plan => !(user && plan === "Standard"))
-                                        .map((plan, planIndex) => (
-                                            <td
-                                                key={planIndex}
-                                                className="px-4 py-2 border border-gray-300 text-center"
-                                            >
-                                                {benefitsData[plan][index]}
-                                            </td>
-                                        ))}
+                                    {Object.keys(benefitsData).map((plan, planIndex) => (
+                                        <td
+                                            key={planIndex}
+                                            className="px-4 py-2 border border-gray-300 text-center"
+                                        >
+                                            {benefitsData[plan][index]}
+                                        </td>
+                                    ))}
                                 </tr>
                             ))}
                         </tbody>
                     </table>
                 </div>
 
+                {/* FAQs */}
                 <h2 className="text-2xl font-bold text-gray-800 py-10">Frequently Asked Questions</h2>
                 <div className="bg-white rounded-lg shadow-lg p-6 max-w-7xl w-full">
                     <div className="space-y-4">
