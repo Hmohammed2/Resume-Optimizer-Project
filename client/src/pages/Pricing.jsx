@@ -61,7 +61,6 @@ const Pricing = () => {
                 "Optimize up to 50 resumes per month",
                 "Advanced AI suggestions (90%+ match score)",
                 "Full keyword analysis (Top 10 keywords + missing keywords)",
-                "Unlimited bullet rewrites",
                 "Priority access to new AI features",
             ],
             bgColor: "bg-[#D4AF37]",

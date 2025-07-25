@@ -100,7 +100,12 @@ export default function Optimizer() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ jobDescription }),
             });
-            if (!res.ok) throw new Error("Failed to extract keywords.");
+            if (!res.ok) {
+                const errData = await res.json();
+                setError({ code: res.status, message: errData.error });
+                showAlert(errData.error, "error");
+                return;
+            }
             const { topKeywords } = await res.json();
             setTopKeywords(topKeywords);
 

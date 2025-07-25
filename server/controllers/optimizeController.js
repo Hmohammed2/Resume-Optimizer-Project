@@ -389,31 +389,45 @@ async function extractKeywords(req, res) {
   const { jobDescription } = req.body;
   if (!jobDescription) return res.status(400).json({ error: "Job description missing." });
 
-  const key = req.usageKey; // from optionalAuth
+  const key = req.usageKey; // IP + UA fingerprint or userId
   const isSignedIn = req.isSignedIn;
 
-  // Check subscription
-  let plan = 'free';
+  // Check subscription plan
+  let plan = "free";
   if (isSignedIn) {
     const user = await User.findById(key)
-      .populate({ path: 'subscription', options: { sort: { current_period_end: -1 }, limit: 1 }, select: 'subscription_type' })
+      .populate({
+        path: "subscription",
+        options: { sort: { current_period_end: -1 }, limit: 1 },
+        select: "subscription_type",
+      })
       .lean({ virtuals: true });
-    plan = user.subscription?.[0]?.subscription_type || 'free';
+    plan = user.subscription?.[0]?.subscription_type || "free";
   }
 
-  // Limit keywords
-  const keywordLimit = plan === 'pro' ? 10 : 5;
+  // ---- GUEST LIMIT CHECK ----
+  if (!isSignedIn) {
+    const guestUsage = await Usage.findOne({ key });
+    if (guestUsage) {
+      return res.status(429).json({
+        error: "Guest users can only extract keywords once. Sign up for more access.",
+      });
+    }
+  }
+
+  // Keyword limit (pro users get 10, free/guest get 5)
+  const keywordLimit = plan === "pro" ? 10 : 5;
 
   try {
     const messages = [
       {
         role: "system",
-        content: `You are an expert job description analyzer. Extract the most relevant skills, tools, and role keywords.`
+        content: `You are an expert job description analyzer. Extract the most relevant skills, tools, and role keywords.`,
       },
       {
         role: "user",
-        content: `Extract the top ${keywordLimit} keywords (skills, technologies, and role-related terms) from this job description and return them as a JSON array:\n\n${jobDescription}`
-      }
+        content: `Extract the top ${keywordLimit} keywords (skills, technologies, and role-related terms) from this job description and return them as a JSON array:\n\n${jobDescription}`,
+      },
     ];
 
     const response = await openai.chat.completions.create({
@@ -431,22 +445,25 @@ async function extractKeywords(req, res) {
               topKeywords: {
                 type: "array",
                 description: `Top ${keywordLimit} keywords extracted from the job description`,
-                items: { type: "string" }
-              }
+                items: { type: "string" },
+              },
             },
             required: ["topKeywords"],
-          }
-        }
-      }
+          },
+        },
+      },
     });
 
     const keywords = JSON.parse(response.choices[0].message.content);
+
+    logger.info(`Extracted keywords: ${keywords.topKeywords.join(", ")}`);
     res.status(200).json(keywords);
   } catch (err) {
     console.error(err.message);
     res.status(500).json({ error: "Failed to extract keywords." });
   }
 }
+
 
 // 1️⃣ Define the function schema once
 const tools = [
@@ -564,8 +581,6 @@ const tools = [
   }
 ];
 
-
-
 async function createOptimization(req, res) {
   const { resume, keywords } = req.body;
   if (!resume || !Array.isArray(keywords) || keywords.length === 0) {
@@ -629,7 +644,7 @@ async function createOptimization(req, res) {
 
   // --- Pre-trim resume for token efficiency ---
   const trimmedResume = resume.slice(0, 4000).trim();
-  
+
   const maxKeywords = plan === "pro" ? 10 : 5;
   const limitedKeywords = keywords.slice(0, maxKeywords);
   const keywordList = limitedKeywords.join(", ");
