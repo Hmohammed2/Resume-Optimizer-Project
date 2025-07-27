@@ -54,6 +54,7 @@ export default function Optimizer() {
     const [topKeywords, setTopKeywords] = useState([]);
     const [initialAnalysis, setInitialAnalysis] = useState(null);
     const [isRegisterOpen, setIsRegisterOpen] = useState(false)
+    const [suggestions, setSuggestions] = useState(null);
     const { user } = useAuth()
     const { showAlert } = useAlert()
 
@@ -82,6 +83,44 @@ export default function Optimizer() {
 
         return () => clearTimeout(jdTimeout.current);
     }, [jobDescription]);
+
+    useEffect(() => {
+        if (analysis && analysis.matchScore < 70) {
+            handleImprovementSuggestions();
+        }
+    }, [analysis]);
+
+
+    const handleImprovementSuggestions = async () => {
+        if (!analysis || analysis.matchScore >= 70) return; // No need if score is good
+
+        try {
+            setLoading(true);
+            const res = await fetch(`${BACKEND}/api/optimize/improvement-suggestions`, {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    resume,
+                    jobDescription,
+                    missingKeywords: analysis.keywordsMissing
+                }),
+            });
+
+            if (!res.ok) {
+                const err = await res.json();
+                throw new Error(err.error || "Failed to get improvement suggestions.");
+            }
+
+            const data = await res.json();
+            setSuggestions(data.suggestions);
+        } catch (err) {
+            console.error(err);
+            showAlert(err.message, "error");
+        } finally {
+            setLoading(false);
+        }
+    };
 
     // Extract keywords
     const handleExtractKeywords = async () => {
@@ -192,7 +231,7 @@ export default function Optimizer() {
                 method: "POST",
                 credentials: "include",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ resume, keywords: topKeywords }), // <-- send keywords
+                body: JSON.stringify({ resume, keywords: topKeywords, suggestions }), // <-- send keywords
             });
 
             if (!res.ok) {
@@ -316,6 +355,7 @@ export default function Optimizer() {
         }
     };
 
+    console.log(output)
     return (
         <>
             <RegisterModal
@@ -418,14 +458,15 @@ export default function Optimizer() {
                             </p>
                         </div>
                     </div>
-
-                    {/* Analyze Button */}
-                    <div className="text-center mt-4">
-                        <button onClick={handleExtractKeywords} disabled={loading}
-                            className="px-4 py-2 sm:px-6 sm:py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 disabled:opacity-50">
-                            {loading ? "Analyzing..." : "Analyze Job Description"}
-                        </button>
-                    </div>
+                    
+                    {(!output && !analysis) && (
+                        <div className="text-center mt-4">
+                            <button onClick={handleExtractKeywords} disabled={loading}
+                                className="px-4 py-2 sm:px-6 sm:py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 disabled:opacity-50">
+                                {loading ? "Analyzing..." : "Analyze Job Description"}
+                            </button>
+                        </div>
+                    )}
 
                     {/* Analysis Section */}
                     {analysis && (
@@ -450,6 +491,13 @@ export default function Optimizer() {
                             </div>
                         </div>
 
+                    )}
+
+                    {analysis && suggestions && !output && (
+                        <div className="mt-4 p-3 bg-yellow-100 text-yellow-900 rounded">
+                            <h3 className="font-semibold mb-2">Improvement Suggestions:</h3>
+                            <p>{suggestions}</p>
+                        </div>
                     )}
 
                     {analysis?.matchScore === 100 && (

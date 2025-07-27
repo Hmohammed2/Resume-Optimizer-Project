@@ -1,7 +1,8 @@
 const express = require('express');
 const rateLimit = require("express-rate-limit");
 const multer = require('multer')
-const { createOptimization, importResume, exportDocx, exportPdfResume, exportPdfCoverLetter, extractKeywords } = require("../controllers/optimizeController");
+const { createOptimization, importResume, exportDocx, 
+exportPdfResume, exportPdfCoverLetter, extractKeywords, improvementSuggestions } = require("../controllers/optimizeController");
 const { authMiddleware, optionalAuth } = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -17,6 +18,7 @@ const limiter = rateLimit({
 });
 
 router.post("/create", optionalAuth, express.json(), limiter, createOptimization);
+router.post("/improvement-suggestions", optionalAuth, express.json(), limiter, improvementSuggestions)
 router.post("/extract-keywords", optionalAuth, express.json(), limiter, extractKeywords);
 router.post("/import", upload.single("resume"), importResume);
 router.post("/export/pdfResume", express.json(), limiter, exportPdfResume);

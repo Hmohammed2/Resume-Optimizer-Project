@@ -96,8 +96,8 @@ async function exportPdfResume(req, res) {
         .text(job.company.toUpperCase() + ', ' + (job.location || ''), { continued: false });
       doc.font('Calibri').fontSize(11).text(`${job.title}  ${job.dates}`);
       doc.moveDown(0.3);
-      if (job.bullets?.length) {
-        doc.list(job.bullets, { bulletRadius: 2, textIndent: 20, bulletIndent: 10, lineGap: 2 });
+      if (job.optimizedBullets?.length) {
+        doc.list(job.optimizedBullets, { bulletRadius: 2, textIndent: 20, bulletIndent: 10, lineGap: 2 });
       }
       doc.moveDown(0.8);
     });
@@ -298,7 +298,7 @@ async function exportDocx(req, res) {
             ],
             style: "bodyText"
           }),
-          ...job.bullets.map(b => new Paragraph({
+          ...job.optimizedBullets.map(b => new Paragraph({
             text: b,
             bullet: { level: 0 },
             style: "bodyText"
@@ -464,6 +464,37 @@ async function extractKeywords(req, res) {
   }
 }
 
+async function improvementSuggestions(req, res) {
+  const { resume, jobDescription, missingKeywords } = req.body;
+  if (!resume || !jobDescription) return res.status(400).json({ error: "Resume and job description required." });
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [
+        {
+          role: "system",
+          content: "You are a resume optimization expert. Provide concise, actionable bullet points."
+        },
+        {
+          role: "user",
+          content: `The resume misses these keywords: ${missingKeywords.join(", ")}. 
+Job description: ${jobDescription}. Resume: ${resume}. 
+In 3-5 short bullet points (max 2 sentences each), suggest improvements to increase the ATS match score.
+... Limit your answer to under 150 words total`
+        }
+      ],
+      max_completion_tokens: 200,
+      temperature: 0.5,
+    });
+
+    res.json({ suggestions: response.choices[0].message.content });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to generate suggestions." });
+  }
+}
+
 
 // 1️⃣ Define the function schema once
 const tools = [
@@ -582,7 +613,7 @@ const tools = [
 ];
 
 async function createOptimization(req, res) {
-  const { resume, keywords } = req.body;
+  const { resume, keywords, suggestions } = req.body;
   if (!resume || !Array.isArray(keywords) || keywords.length === 0) {
     return res.status(400).json({ error: "Missing resume or keywords" });
   }
@@ -675,6 +706,9 @@ ${trimmedResume}
 Target Keywords:
 ${keywordList}
 
+Improvement Suggestions:
+${suggestions || "No suggestions provided"}
+
 Please rewrite the Experience section bullet points by embedding relevant keywords where appropriate, without altering the meaning of the accomplishments.
 For example:
 - Original: "Managed CI/CD pipelines."
@@ -757,4 +791,4 @@ For example:
 }
 
 
-module.exports = { createOptimization, importResume, exportDocx, exportPdfResume, exportPdfCoverLetter, extractKeywords };
+module.exports = { createOptimization, importResume, exportDocx, exportPdfResume, exportPdfCoverLetter, extractKeywords, improvementSuggestions };
