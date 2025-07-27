@@ -42,6 +42,12 @@ function Spinner() {
     );
 }
 
+function SmallSpinner() {
+    return (
+        <div className="w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin" />
+    );
+}
+
 export default function Optimizer() {
     const [resume, setResume] = useState(() => localStorage.getItem("resume") || "");
     const [jobDescription, setJobDescription] = useState(
@@ -55,6 +61,7 @@ export default function Optimizer() {
     const [initialAnalysis, setInitialAnalysis] = useState(null);
     const [isRegisterOpen, setIsRegisterOpen] = useState(false)
     const [suggestions, setSuggestions] = useState(null);
+    const [loadingSuggestions, setLoadingSuggestions] = useState(false);
     const { user } = useAuth()
     const { showAlert } = useAlert()
 
@@ -95,7 +102,7 @@ export default function Optimizer() {
         if (!analysis || analysis.matchScore >= 70) return; // No need if score is good
 
         try {
-            setLoading(true);
+            setLoadingSuggestions(true); // Start spinner
             const res = await fetch(`${BACKEND}/api/optimize/improvement-suggestions`, {
                 method: "POST",
                 credentials: "include",
@@ -117,8 +124,9 @@ export default function Optimizer() {
         } catch (err) {
             console.error(err);
             showAlert(err.message, "error");
-        } finally {
-            setLoading(false);
+        }
+        finally {
+            setLoadingSuggestions(false); // Stop spinner
         }
     };
 
@@ -458,11 +466,13 @@ export default function Optimizer() {
                             </p>
                         </div>
                     </div>
-                    
-                    {(!output && !analysis) && (
+                    {(!analysis || output) && (
                         <div className="text-center mt-4">
-                            <button onClick={handleExtractKeywords} disabled={loading}
-                                className="px-4 py-2 sm:px-6 sm:py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 disabled:opacity-50">
+                            <button
+                                onClick={handleExtractKeywords}
+                                disabled={loading}
+                                className="px-4 py-2 sm:px-6 sm:py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 disabled:opacity-50"
+                            >
                                 {loading ? "Analyzing..." : "Analyze Job Description"}
                             </button>
                         </div>
@@ -492,11 +502,16 @@ export default function Optimizer() {
                         </div>
 
                     )}
-
-                    {analysis && suggestions && !output && (
+                    {analysis && !output && (
                         <div className="mt-4 p-3 bg-yellow-100 text-yellow-900 rounded">
                             <h3 className="font-semibold mb-2">Improvement Suggestions:</h3>
-                            <p>{suggestions}</p>
+                            {loadingSuggestions ? (
+                                <div className="flex items-center gap-2">
+                                    <SmallSpinner /> <span>Generating suggestions...</span>
+                                </div>
+                            ) : (
+                                <p>{suggestions || "No suggestions available yet."}</p>
+                            )}
                         </div>
                     )}
 
