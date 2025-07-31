@@ -709,10 +709,18 @@ ${keywordList}
 Improvement Suggestions:
 ${suggestions || "No suggestions provided"}
 
-Please rewrite the Experience section bullet points by embedding relevant keywords where appropriate, without altering the meaning of the accomplishments.
-For example:
+Please rewrite the Experience section bullet points to tell a story, not just list duties.
+Each bullet should:
+- Begin with a powerful action verb
+- Include context (how or why the task was done)
+- Highlight measurable results where possible
+- Use relevant keywords naturally
+
+Ensure each set of bullets under a role reflects a mini-arc — from challenge or task, through action, to impact.
+
+Example:
 - Original: "Managed CI/CD pipelines."
-- Improved: "Managed CI/CD pipelines using Azure DevOps and Terraform to automate deployments."
+- Improved: "Managed CI/CD pipelines using Azure DevOps and Terraform to reduce manual deployment time by 70%."
 `
     }
   ];
