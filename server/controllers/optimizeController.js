@@ -7,7 +7,8 @@ const Usage = require('../model/Usage');       // as defined before
 const User = require('../model/User');
 const Optimization = require('../model/Optimization');
 const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle } = require('docx');
-const fs = require("fs")
+const fs = require("fs");
+const { parseOpenAIResponse } = require("../utils/parseOpenAIResponse");
 
 async function importResume(req, res) {
   if (!req.file || !req.file.path) {
@@ -730,7 +731,7 @@ Example:
     const response = await openai.chat.completions.create({
       model,
       messages,
-      max_completion_tokens: 1500,
+      max_completion_tokens: 2000,
       temperature: 0.3,
       response_format: {
         type: "json_schema",
@@ -744,19 +745,20 @@ Example:
 
     const msg = response.choices[0].message;
 
-    let parsed;
+    let argStr;
+
+    // Extract the arguments string:
+    let argsStr;
     if (msg.tool_calls && msg.tool_calls.length > 0) {
-      const argsStr = msg.tool_calls[0].function.arguments;
-      parsed = JSON.parse(argsStr);
+      argsStr = msg.tool_calls[0].function.arguments;
     } else if (msg.content) {
-      parsed = JSON.parse(msg.content);
+      argsStr = msg.content;
     } else {
       throw new Error("No content or function call in response.");
     }
 
-    if (!parsed || typeof parsed !== 'object') {
-      throw new Error("Invalid JSON response from OpenAI");
-    }
+    // Use your resilient parser:
+    const parsed = parseOpenAIResponse(argsStr);
 
     // CAP MATCH SCORE FOR FREE USERS
     if (plan === "free" && parsed.Analysis) {
@@ -793,7 +795,7 @@ Example:
   } catch (err) {
     logger.error(`OpenAI Error: ${err}`);
     res.status(500).json({
-      error: "An error occurred while optimizing your resume. Try again later.",
+      error: "An unexpected error occurred. Please try again. If the problem persists, contact support",
     });
   }
 }
