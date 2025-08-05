@@ -10,6 +10,7 @@ import PaymentConfirmation from "./pages/PaymentConfirmation";
 import RegisterSuccess from "./pages/RegisterSuccess";
 import { useAlert } from "./components/contexts/AlertContext";
 import { useEffect } from "react";
+import ChangePasswordPage from "./pages/ChangePasswordPage";
 
 export default function App() {
   const { showAlert } = useAlert(); // Example alert system
@@ -30,7 +31,7 @@ export default function App() {
         <Route path="/profile" element={<Settings />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/register-success" element={<RegisterSuccess />} />
-        {/* <Route path="/change-password/:resetToken" element={<ChangePasswordPage />} /> */}
+        <Route path="/change-password/:resetToken" element={<ChangePasswordPage />} />
         <Route path="/payment-success" element={<PaymentConfirmation />} />
       </Routes>
       <Footer />
