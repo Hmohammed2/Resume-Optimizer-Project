@@ -259,15 +259,28 @@ export default function Optimizer() {
                 method: "POST",
                 credentials: "include",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ resume, keywords: topKeywords, suggestions }), // <-- send keywords
+                body: JSON.stringify({ resume, keywords: topKeywords, suggestions }),
             });
 
             if (!res.ok) {
-                const errData = await res.json();
+                // Handle Gateway Timeout
+                if (res.status === 504) {
+                    showAlert("Sorry, the optimization took too long. Please try again in a few minutes.", "error");
+                    setError({ code: 504, message: "The optimization took too long." });
+                    return;
+                }
+                // Try parsing error JSON as usual
+                let errData = {};
+                try {
+                    errData = await res.json();
+                } catch {
+                    errData = { error: "An unexpected error occurred." };
+                }
                 setError({ code: res.status, message: errData.error });
                 showAlert(errData.error, "error");
                 return;
             }
+
             const data = await res.json();
             setOutput(data);
 
@@ -299,6 +312,7 @@ export default function Optimizer() {
             setLoading(false);
         }
     };
+
 
     // 3) Download PDF
     const downloadResumePDF = async () => {
