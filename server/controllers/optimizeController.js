@@ -465,6 +465,99 @@ async function extractKeywords(req, res) {
   }
 }
 
+async function analyzeInitial(req, res) {
+  const { resume, keywords } = req.body;
+  if (!resume || !Array.isArray(keywords) || keywords.length === 0) {
+    return res.status(400).json({ error: "Missing resume or keywords." });
+  }
+
+  const key = req.usageKey;
+  const isSignedIn = req.isSignedIn;
+
+  // Check subscription plan
+  let plan = "free";
+  if (isSignedIn) {
+    const user = await User.findById(key)
+      .populate({
+        path: "subscription",
+        options: { sort: { current_period_end: -1 }, limit: 1 },
+        select: "subscription_type",
+      })
+      .lean({ virtuals: true });
+    plan = user.subscription?.[0]?.subscription_type || "free";
+  }
+
+  // Keyword limit (pro users get 10, free/guest get 5)
+  const keywordLimit = plan === "pro" ? 10 : 5;
+  const limitedKeywords = keywords.slice(0, keywordLimit);
+
+  try {
+    const messages = [
+      {
+        role: "system",
+        content: `You are an expert career coach and ATS resume analyzer.
+Analyze the resume for how well it integrates and reflects the provided keywords in context, as a recruiter or ATS would.
+Score from 0-100 based on how strongly and naturally the keywords are used throughout the resume (not just mentioned).
+Return your analysis as a JSON object with these fields:
+- matchScore (0-100)
+- keywordsFound (array)
+- keywordsMissing (array)
+IMPORTANT: Do not rewrite or optimize the resume, only analyze it. For free users, do not give a score higher than 75.`,
+      },
+      {
+        role: "user",
+        content: `Resume:
+${resume.slice(0, 4000)}
+
+Target Keywords:
+${limitedKeywords.join(", ")}
+`,
+      },
+    ];
+
+    const response = await openai.chat.completions.create({
+      model: plan === "pro" ? "gpt-4o" : "gpt-4o-mini",
+      messages,
+      max_completion_tokens: 300,
+      temperature: 0,
+      response_format: {
+        type: "json_schema",
+        json_schema: {
+          name: "resume_analysis_schema",
+          schema: {
+            type: "object",
+            properties: {
+              matchScore: { type: "number" },
+              keywordsFound: { type: "array", items: { type: "string" } },
+              keywordsMissing: { type: "array", items: { type: "string" } },
+            },
+            required: ["matchScore", "keywordsFound", "keywordsMissing"],
+          },
+        },
+      },
+    });
+
+    // Parse out the JSON from the response
+    const analysis =
+      response.choices?.[0]?.message?.content &&
+      JSON.parse(response.choices[0].message.content);
+
+    // Cap free score to 75 as a safety net
+    if (plan === "free" && analysis && analysis.matchScore > 75) {
+      analysis.matchScore = 75;
+    }
+
+    logger.info(
+      `Initial analysis: score=${analysis.matchScore}, found=${analysis.keywordsFound.length}, missing=${analysis.keywordsMissing.length}`
+    );
+    res.status(200).json(analysis);
+  } catch (err) {
+    console.error(err.message || err);
+    res.status(500).json({ error: "Failed to analyze resume." });
+  }
+}
+
+
 async function improvementSuggestions(req, res) {
   const { resume, jobDescription, missingKeywords } = req.body;
   if (!resume || !jobDescription) return res.status(400).json({ error: "Resume and job description required." });
@@ -678,6 +771,8 @@ async function createOptimization(req, res) {
   const trimmedResume = resume.slice(0, 4000).trim();
 
   const maxKeywords = plan === "pro" ? 10 : 5;
+  const maxMatchScore = plan === "pro" ? 100 : 75;
+
   const limitedKeywords = keywords.slice(0, maxKeywords);
   const keywordList = limitedKeywords.join(", ");
 
@@ -695,7 +790,7 @@ Also include:
 - matchScore (0-100) based on keyword integration and alignment.
 - keywordsFound and keywordsMissing compared to the provided keywords.
 
-IMPORTANT: For free users, do not exceed 75% match score.`
+IMPORTANT: Do not exceed ${maxMatchScore} match score.`
     },
     {
       role: "user",
@@ -732,7 +827,7 @@ Example:
       model,
       messages,
       max_completion_tokens: 2000,
-      temperature: 0.3,
+      temperature: 0.2,
       response_format: {
         type: "json_schema",
         json_schema: {
@@ -744,8 +839,6 @@ Example:
     });
 
     const msg = response.choices[0].message;
-
-    let argStr;
 
     // Extract the arguments string:
     let argsStr;
@@ -788,9 +881,14 @@ Example:
       }
     });
 
-    logger.info(`Optimization created for user ${key} with plan ${plan}. Tokens used: ${response.usage.total_tokens}`);
+    logger.info(`Optimization created for user ${key} with plan ${plan}. 
+      Tokens used: ${response.usage.total_tokens} 
+      (Inputs: ${response.usage.prompt_tokens}, Outputs: ${response.usage.completion_tokens})
+      Match Score: ${parsed.Analysis.matchScore}
+      Resume Length: ${resume.length}
+      Keywords Count: ${keywords.length}`);
 
-    res.status(200).json(parsed);
+    res.status(200).json({...parsed, matchScore: parsed.Analysis.matchScore});
 
   } catch (err) {
     logger.error(`OpenAI Error: ${err}`);
@@ -801,4 +899,5 @@ Example:
 }
 
 
-module.exports = { createOptimization, importResume, exportDocx, exportPdfResume, exportPdfCoverLetter, extractKeywords, improvementSuggestions };
+module.exports = { createOptimization, importResume, exportDocx, exportPdfResume, 
+  exportPdfCoverLetter, extractKeywords, improvementSuggestions, analyzeInitial };
