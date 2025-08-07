@@ -17,7 +17,7 @@ const envFile =
 dotenv.config({ path: envFile });
 logger.info(`Loaded Environment: ${envFile}`)
 
-const optimizerRoutes = require('./routes/optimizerRoutes')
+const resumeRoutes = require('./routes/resumeRoutes')
 const authRoutes = require('./routes/authRoutes')
 const paymentRoutes = require('./routes/paymentRoutes')
 const userRoutes = require('./routes/userRoutes')
@@ -37,7 +37,7 @@ app.set("trust proxy", true); // Trust Cloudflare / reverse proxy headers
 app.use(cors(corsOptions));
 app.use(cookieParser())
 
-app.use("/api/optimize", optimizerRoutes);
+app.use("/api/resume", resumeRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/user", userRoutes);

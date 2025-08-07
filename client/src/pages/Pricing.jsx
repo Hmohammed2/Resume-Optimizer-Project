@@ -1,12 +1,18 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../components/contexts/AuthContext";
 import { useAlert } from "../components/contexts/AlertContext";
+import { useEffect } from "react";
 
 const Pricing = () => {
     const navigate = useNavigate();
     const { user } = useAuth();
     const { showAlert } = useAlert();
+    const { pathname } = useLocation();
+
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, [pathname]);
 
     const handlePayment = async (subscriptionType) => {
         try {
@@ -150,7 +156,7 @@ const Pricing = () => {
                                     ))}
                                 </ul>
                                 <button
-                                    className={`mt-6 w-full ${plan.bgColor} ${plan.textColor} py-2 px-4 rounded ${plan.hoverColor}`}
+                                    className={`mt-6 w-full ${plan.bgColor} ${plan.textColor} py-2 px-4 rounded ${plan.hoverColor} cursor-pointer`}
                                     onClick={() => {
                                         if (!user || plan.subscriptionType === "free") {
                                             navigate("/register");

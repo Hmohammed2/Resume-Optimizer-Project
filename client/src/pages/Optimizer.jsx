@@ -101,7 +101,7 @@ export default function Optimizer() {
     const handleImprovementSuggestions = async () => {
         try {
             setLoadingSuggestions(true); // Start spinner
-            const res = await fetch(`${BACKEND}/api/optimize/improvement-suggestions`, {
+            const res = await fetch(`${BACKEND}/api/resume/improvement-suggestions`, {
                 method: "POST",
                 credentials: "include",
                 headers: { "Content-Type": "application/json" },
@@ -130,7 +130,7 @@ export default function Optimizer() {
 
     const fetchAIMatchScore = async (resume, keywords) => {
         try {
-            const res = await fetch(`${BACKEND}/api/optimize/analyze-initial`, {
+            const res = await fetch(`${BACKEND}/api/resume/analyze-initial`, {
                 method: "POST",
                 credentials: "include",
                 headers: { "Content-Type": "application/json" },
@@ -158,7 +158,7 @@ export default function Optimizer() {
         }
         try {
             setLoading(true);
-            const res = await fetch(`${BACKEND}/api/optimize/extract-keywords`, {
+            const res = await fetch(`${BACKEND}/api/resume/extract-keywords`, {
                 method: "POST",
                 credentials: "include",
                 headers: { "Content-Type": "application/json" },
@@ -219,7 +219,7 @@ export default function Optimizer() {
 
         try {
             setLoading(true);
-            const res = await fetch(`${BACKEND}/api/optimize/import`, {
+            const res = await fetch(`${BACKEND}/api/resume/import`, {
                 credentials: "include",
                 method: "POST",
                 body: form,
@@ -255,7 +255,7 @@ export default function Optimizer() {
 
         try {
             setLoading(true);
-            const res = await fetch(`${BACKEND}/api/optimize/create`, {
+            const res = await fetch(`${BACKEND}/api/resume/create`, {
                 method: "POST",
                 credentials: "include",
                 headers: { "Content-Type": "application/json" },
@@ -318,7 +318,7 @@ export default function Optimizer() {
     const downloadResumePDF = async () => {
         setError(null);
         try {
-            const res = await fetch(`${BACKEND}/api/optimize/export/pdfResume`, {
+            const res = await fetch(`${BACKEND}/api/resume/export/pdfResume`, {
                 method: "POST",
                 credentials: "include",
                 headers: { "Content-Type": "application/json" },
@@ -346,7 +346,7 @@ export default function Optimizer() {
     const downloadCoverPDF = async () => {
         setError(null);
         try {
-            const res = await fetch(`${BACKEND}/api/optimize/export/pdfCoverLetter`, {
+            const res = await fetch(`${BACKEND}/api/resume/export/pdfCoverLetter`, {
                 method: "POST",
                 credentials: "include",
                 headers: { "Content-Type": "application/json" },
@@ -374,7 +374,7 @@ export default function Optimizer() {
     const downloadDOCX = async () => {
         setError(null);
         try {
-            const res = await fetch(`${BACKEND}/api/optimize/export/docx`, {
+            const res = await fetch(`${BACKEND}/api/resume/export/docx`, {
                 method: "POST",
                 credentials: "include",
                 headers: { "Content-Type": "application/json" },

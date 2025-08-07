@@ -171,16 +171,17 @@ export default function Settings() {
         }
 
         try {
-            const payload = { username: formData.userName.trim() };
+            const payload = {};
+            
             if (formData.newPassword) {
                 payload.currentPassword = formData.currentPassword;
                 payload.newPassword = formData.newPassword;
             }
 
             const res = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/api/user/profile-change/${user._id}`,
+                `${import.meta.env.VITE_BACKEND_URL}/api/user/change-password`,
                 {
-                    method: 'PUT',
+                    method: 'POST',
                     credentials: 'include',                      // send cookies
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload),
@@ -189,13 +190,11 @@ export default function Settings() {
             const body = await res.json();
             if (!res.ok) throw new Error(body.message || 'Failed to update profile');
 
-            const updatedUser = body.user;
             setFormData(prev => ({
                 ...prev,
                 currentPassword: '',
                 newPassword: '',
                 confirmPassword: '',
-                userName: updatedUser.userName,
             }));
             showAlert('Settings updated successfully', 'success');
         } catch (err) {

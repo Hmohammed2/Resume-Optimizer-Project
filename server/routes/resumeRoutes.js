@@ -1,13 +1,12 @@
 const express = require('express');
 const rateLimit = require("express-rate-limit");
-const multer = require('multer')
-const { createOptimization, importResume, exportDocx, 
-exportPdfResume, exportPdfCoverLetter, extractKeywords, improvementSuggestions, analyzeInitial } = require("../controllers/optimizeController");
-const { authMiddleware, optionalAuth } = require('../middleware/authMiddleware');
+const multer = require('multer');
+const { createOptimization, extractKeywords, improvementSuggestions, analyzeInitial } = require("../controllers/resumeController");
+const { optionalAuth } = require('../middleware/authMiddleware');
+const { importResume, exportDocx,
+    exportPdfResume, exportPdfCoverLetter } = require('../services/resumeExporter');
 
 const router = express.Router();
-const upload = multer({ dest: "uploads/" });
-
 // 🔒 Rate limiting: 10 requests per minute per IP
 const limiter = rateLimit({
     windowMs: 1 * 60 * 1000, // 1 minute
@@ -16,6 +15,8 @@ const limiter = rateLimit({
         error: "Too many requests. Please wait a minute and try again.",
     },
 });
+
+const upload = multer({ dest: "uploads/" });
 
 router.post("/create", optionalAuth, express.json(), limiter, createOptimization);
 router.post("/analyze-initial", optionalAuth, express.json(), limiter, analyzeInitial);
