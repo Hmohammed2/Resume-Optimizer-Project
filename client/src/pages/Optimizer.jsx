@@ -418,15 +418,17 @@ export default function Optimizer() {
                         and transforms your resume into a tailored, ATS‑friendly version that stands out.
                         <strong> Your first download is free — start now and land more interviews.</strong>
                     </p>
-                    <p className="text-xs mt-4 opacity-80">
-                        *Results may vary. Optimization suggestions are based on AI analysis and do not guarantee job offers or interviews.
-                    </p>
                     <button
                         onClick={() => setIsRegisterOpen(true)}
                         className="inline-block mt-6 px-6 py-3 bg-white text-blue-600 font-semibold rounded shadow hover:bg-gray-100 transition"
                     >
                         Get Started
                     </button>
+
+                    {/* Light, visible disclaimer */}
+                    <p className="text-xs mt-3 opacity-80">
+                        * Results may vary. Optimization suggestions are based on AI analysis and do not guarantee interviews or employment.
+                    </p>
                 </div>
             </section>
             <div className="min-h-screen px-4 py-8 text-gray-900 transition-colors shadow-2xl">
