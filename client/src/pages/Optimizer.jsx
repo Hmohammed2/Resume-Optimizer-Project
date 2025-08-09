@@ -418,6 +418,9 @@ export default function Optimizer() {
                         and transforms your resume into a tailored, ATS‑friendly version that stands out.
                         <strong> Your first download is free — start now and land more interviews.</strong>
                     </p>
+                    <p className="text-xs mt-4 opacity-80">
+                        *Results may vary. Optimization suggestions are based on AI analysis and do not guarantee job offers or interviews.
+                    </p>
                     <button
                         onClick={() => setIsRegisterOpen(true)}
                         className="inline-block mt-6 px-6 py-3 bg-white text-blue-600 font-semibold rounded shadow hover:bg-gray-100 transition"
@@ -801,6 +804,9 @@ export default function Optimizer() {
                                     <p className="mt-4 font-medium">{output.CoverLetter.Closing}</p>
                                 </div>
                             </div>
+                            <p className="text-xs text-gray-500 mt-2">
+                                *No guarantees of employment or interview outcomes. Resume optimization is provided for informational purposes only.
+                            </p>
                             <div className="flex flex-col sm:flex-row gap-2">
                                 <button className="cursor-pointer flex-1 flex items-center justify-center px-4 py-2 bg-green-600 hover:bg-green-800 text-white rounded-lg"
                                     onClick={downloadResumePDF}>

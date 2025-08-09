@@ -14,6 +14,17 @@ services:
     depends_on:
       - mongo
     command: npm run dev
+  python-service:
+    container_name: python-service
+    build:
+      context: ./python-service
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./python-service:/app
+    depends_on:
+      - mongo      # Only if you need MongoDB access
   frontend:
     container_name: frontend
     build:
