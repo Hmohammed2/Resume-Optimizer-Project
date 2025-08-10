@@ -4,6 +4,7 @@ import { useAlert } from "../components/contexts/AlertContext";
 import { DownloadCloud, FileArchive, FileText } from "lucide-react";
 import RegisterModal from "../components/RegisterModal";
 import { useAuth } from "../components/contexts/AuthContext";
+import { useGamification, initBaselineIfNeeded, rewardAfterOptimization } from "../components/contexts/GamificationContext";
 
 function calculateMatchScore(resumeText, keywords) {
     const resumeLower = resumeText.toLowerCase();
@@ -64,6 +65,15 @@ export default function Optimizer() {
     const [loadingSuggestions, setLoadingSuggestions] = useState(false);
     const { user } = useAuth()
     const { showAlert } = useAlert()
+    const g = useGamification();
+
+    // (optional) if you want named helpers:
+    const gamApi = {
+        awardXp: g.awardXp,
+        grantBadge: g.grantBadge,
+        recordActivity: g.recordActivity,
+        setBaseline: g.setBaseline,
+    };
 
     const BACKEND = import.meta.env.VITE_BACKEND_URL;
 
@@ -185,6 +195,8 @@ export default function Optimizer() {
             };
             setAnalysis(analysisData);
             setInitialAnalysis(analysisData); // Save initial analysis
+
+            initBaselineIfNeeded({ ...g, ...gamApi }, analysisData);
         } catch (err) {
             console.error(err);
             setError(err.message);
@@ -236,6 +248,7 @@ export default function Optimizer() {
             }
 
             setResume(text);
+            g.awardXp(10, "Imported resume");
         } catch (err) {
             console.error(err);
             showAlert(`${err.message}`, "error")
@@ -295,7 +308,17 @@ export default function Optimizer() {
 
                 const { score: keywordPresenceScore, found, missing } = calculateMatchScore(optimizedResumeText, topKeywords);
                 const newlyAdded = found.filter((k) => !initialAnalysis?.keywordsFound.includes(k));
+
                 setAnalysis({
+                    matchScore: data.matchScore,
+                    keywordPresenceScore,
+                    keywordsFound: found,
+                    keywordsMissing: missing,
+                    topKeywords,
+                    newlyAddedKeywords: newlyAdded,
+                });
+
+                rewardAfterOptimization(g, initialAnalysis, {
                     matchScore: data.matchScore,
                     keywordPresenceScore,
                     keywordsFound: found,

@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import SupportModal from '../components/SupportModal'
 import ProgressBar from '../components/ProgressBar'
+import { useGamification, BADGES } from "../components/contexts/GamificationContext";
+import RpgXpDial from '../components/RgpXpDial.js'
 
 export default function Settings() {
     const { user, logout } = useAuth()
@@ -28,6 +30,9 @@ export default function Settings() {
     const [deletePassword, setDeletePassword] = useState('');
     const [showDeletePassword, setShowDeletePassword] = useState(false);
     const [usage, setUsage] = useState({ used: 0, limit: 3 });
+    const { state, xpProgress, currentLevel } = useGamification();
+
+
     const [loadingUsage, setLoadingUsage] = useState(true);
     const navigate = useNavigate()
 
@@ -84,6 +89,7 @@ export default function Settings() {
                 });
             } catch {
                 // handle error...
+                console.error("Failed to fetch usage data");
             } finally {
                 setLoadingUsage(false);
             }
@@ -172,7 +178,7 @@ export default function Settings() {
 
         try {
             const payload = {};
-            
+
             if (formData.newPassword) {
                 payload.currentPassword = formData.currentPassword;
                 payload.newPassword = formData.newPassword;
@@ -491,6 +497,66 @@ export default function Settings() {
                         </form>
                     </div>
                 </div>
+
+                {/* Gamification Section */}
+                <div className="bg-white rounded-3xl shadow-lg overflow-hidden mt-6 mb-6">
+                    <div className="p-8">
+                        <h2 className="text-xl font-semibold text-black mb-4">Achievements</h2>
+
+                        {/* XP & Level */}
+                        <div className="mb-4">
+                            <p className="text-lg font-medium">Level {currentLevel}</p>
+                            <p className="text-sm text-gray-600">
+                                {state.xp} XP — {xpProgress.intoLevel} XP into level {currentLevel}, {xpProgress.toNext} XP to next level {currentLevel + 1}
+                            </p>
+
+                            <div className="mt-4 flex items-center gap-4">
+                                <RpgXpDial
+                                    value={xpProgress.ratio}        // 0..1
+                                    level={currentLevel}
+                                    rarity="common"                   // "common" | "rare" | "epic" | "legendary"
+                                    label="XP"
+                                    className="mt-4"
+                                />
+
+                                {/* Optional: textual summary beside the circle */}
+                                <div className="text-sm text-gray-600">
+                                    <div><span className="font-medium">Into level:</span> {xpProgress.intoLevel} XP</div>
+                                    <div><span className="font-medium">To next:</span> {xpProgress.toNext} XP</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Streak */}
+                        <div className="mb-4">
+                            <p className="text-lg font-medium">🔥 Streak: {state.streak.days} days</p>
+                        </div>
+
+                        {/* Badges */}
+                        <div>
+                            <p className="text-lg font-medium mb-2">Badges Earned</p>
+                            {state.badges.length > 0 ? (
+                                <div className="flex flex-wrap gap-2">
+                                    {state.badges.map((badgeId) => {
+                                        const badge = BADGES[badgeId];
+                                        return (
+                                            <div
+                                                key={badgeId}
+                                                className="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm font-medium"
+                                                title={badge?.description}
+                                            >
+                                                🏅 {badge?.name || badgeId}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            ) : (
+                                <p className="text-gray-500">No badges earned yet</p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
 
                 {/* Subscription Section */}
                 <div className="bg-white rounded-3xl shadow-lg overflow-hidden mb-6">

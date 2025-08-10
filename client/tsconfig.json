@@ -1,0 +1,41 @@
+{
+  // Visit https://aka.ms/tsconfig to read more about this file
+  "compilerOptions": {
+    /* File Layout */
+    "rootDir": "./src",
+    "outDir": "./dist",
+
+    /* Environment Settings */
+    "module": "nodenext",        // Works for ESM in Node.js
+    "target": "esnext",          // Keeps latest JS syntax
+    "lib": ["dom", "esnext"],    // Enables browser APIs + latest ECMAScript
+    "types": [],                 // Can be overridden in tsconfig.node.json or tsconfig.app.json
+    // If using Node:
+    // "types": ["node"],
+
+    /* Other Outputs */
+    "sourceMap": true,
+    "declaration": true,
+    "declarationMap": true,
+
+    /* Stricter Typechecking Options */
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+
+    /* Recommended Style Options */
+    "strict": true,
+    "jsx": "react-jsx",          // Enables JSX transform for React 17+
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "noUncheckedSideEffectImports": true,
+    "moduleDetection": "force",
+    "skipLibCheck": true,
+    "allowJs": true,
+
+    /* Extra Helpful Options */
+    "esModuleInterop": true,     // Allows default imports from CommonJS
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
+}
