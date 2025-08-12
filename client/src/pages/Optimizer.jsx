@@ -2,7 +2,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useAlert } from "../components/contexts/AlertContext";
 import { DownloadCloud, FileArchive, FileText } from "lucide-react";
-import RegisterModal from "../components/RegisterModal";
 import { useAuth } from "../components/contexts/AuthContext";
 import { useGamification, initBaselineIfNeeded, rewardAfterOptimization } from "../components/contexts/GamificationContext";
 
@@ -60,7 +59,6 @@ export default function Optimizer() {
     const [analysis, setAnalysis] = useState(null);
     const [topKeywords, setTopKeywords] = useState([]);
     const [initialAnalysis, setInitialAnalysis] = useState(null);
-    const [isRegisterOpen, setIsRegisterOpen] = useState(false)
     const [suggestions, setSuggestions] = useState(null);
     const [loadingSuggestions, setLoadingSuggestions] = useState(false);
     const { user } = useAuth()
@@ -423,38 +421,7 @@ export default function Optimizer() {
 
     return (
         <>
-            <RegisterModal
-                isOpen={isRegisterOpen}
-                onClose={() => setIsRegisterOpen(false)}
-            />
-            {/* Hero Section */}
-            <section className="pt-20 pb-16 bg-gradient-to-r from-indigo-700 to-cyan-400 text-white text-center px-4">
-                <div className="max-w-xl sm:max-w-3xl mx-auto px-2 sm:px-4">
-                    <h1 className="text-3xl md:text-4xl font-bold">Struggling to Get Past ATS Filters?</h1>
-                    <p className="text-lg md:text-xl mt-4">
-                        You've spent hours perfecting your resume, only to get zero callbacks.
-                        Most companies use Applicant Tracking Systems (ATS) that filter out resumes
-                        without the right keywords and formatting.
-                    </p>
-                    <p className="text-lg md:text-xl mt-4">
-                        Our AI-powered optimizer analyzes job descriptions, highlights missing keywords,
-                        and transforms your resume into a tailored, ATS‑friendly version that stands out.
-                        <strong> Your first download is free — start now and land more interviews.</strong>
-                    </p>
-                    <button
-                        onClick={() => setIsRegisterOpen(true)}
-                        className="inline-block mt-6 px-6 py-3 bg-white text-blue-600 font-semibold rounded shadow hover:bg-gray-100 transition"
-                    >
-                        Get Started
-                    </button>
-
-                    {/* Light, visible disclaimer */}
-                    <p className="text-xs mt-3 opacity-80">
-                        * Results may vary. Optimization suggestions are based on AI analysis and do not guarantee interviews or employment.
-                    </p>
-                </div>
-            </section>
-            <div className="min-h-screen px-4 py-8 text-gray-900 transition-colors shadow-2xl">
+            <div className="min-h-screen px-4 py-8 text-gray-900 transition-colors shadow-2xl mt-20">
                 <div className="max-w-4xl mx-auto space-y-6">
                     {error && (
                         <div className="flex flex-col items-center space-y-3">

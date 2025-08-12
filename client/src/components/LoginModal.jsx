@@ -107,7 +107,7 @@ const LoginModal = ({ isOpen, onClose }) => {
             showAlert('You have successfully logged in!', 'success');
             resetForm();
             onClose();
-            navigate('/profile');
+            navigate('/dashboard');
         } catch (err) {
             const msg = err.message || 'Login failed';
             setLoginError(msg);

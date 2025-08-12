@@ -33,14 +33,6 @@ export default function Navbar() {
   const menuRef = useRef(null);
   const g = useGamification();
 
-  // toast state for XP/level-up
-  const [xpToast, setXpToast] = useState(null); // { delta, leveledUp, ts }
-  const toastTimer = useRef(null);
-
-  // track previous xp/level to detect changes
-  const prevXp = useRef(g.state.xp);
-  const prevLevel = useRef(g.currentLevel);
-
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
     window.addEventListener("scroll", onScroll);
@@ -61,23 +53,6 @@ export default function Navbar() {
       g.startWeeklyChallenge();
     }
   }, []);
-
-  useEffect(() => {
-    const delta = g.state.xp - (prevXp.current ?? 0);
-    const leveledUp = g.currentLevel > (prevLevel.current ?? 0);
-
-    if (delta > 0 || leveledUp) {
-      // show toast for 2.5s
-      setXpToast({ delta: Math.max(delta, 0), leveledUp, ts: Date.now() });
-      clearTimeout(toastTimer.current);
-      toastTimer.current = setTimeout(() => setXpToast(null), 2500);
-    }
-
-    prevXp.current = g.state.xp;
-    prevLevel.current = g.currentLevel;
-
-    return () => clearTimeout(toastTimer.current);
-  }, [g.state.xp, g.currentLevel]);
 
   const handleLogout = () => {
     logout();
@@ -113,7 +88,7 @@ export default function Navbar() {
       <nav
         className={`fixed top-0 w-full z-40 transition-all duration-300 ${scrolled
           ? "bg-white/80 backdrop-blur shadow"
-          : "bg-gradient-to-r from-indigo-700 to-cyan-400 text-white"
+          : "bg-transparent text-white"
           }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -135,22 +110,6 @@ export default function Navbar() {
             >
               {user ? (
                 <>
-                  {/* Level/Streak + XP bar */}
-                  <div className="hidden sm:flex items-center gap-3">
-                    <span className={`inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full ${scrolled ? "bg-gray-100 text-gray-700" : "bg-white/20 text-white"
-                      } ${isPro ? "ring-1 ring-yellow-400" : ""}`}>
-                      L{g.currentLevel} • 🔥 {g.state.streak.days}d
-                    </span>
-
-                    <XpBarRPG
-                      ratio={g.xpProgress.ratio}
-                      level={g.currentLevel}
-                      into={g.xpProgress.intoLevel}
-                      toNext={g.xpProgress.toNext}
-                      isPro={isPro}
-                      compact={false}
-                    />
-                  </div>
 
                   {/* Avatar + dropdown */}
                   <div className="relative" ref={menuRef}>
@@ -164,42 +123,6 @@ export default function Navbar() {
                         <Avatar user={user} size={32} />
                       </div>
                     </button>
-
-                    {xpToast && (
-                      <div
-                        className={`
-        absolute right-0 top-full mt-2
-        rounded-xl shadow-lg ring-1 ring-black/10 z-50
-        bg-white text-gray-800
-        px-3 py-2 text-xs
-        animate-[fadein_.15s_ease-out]
-      `}
-                        style={{ minWidth: 160 }}
-                      >
-                        <div className="flex items-center gap-2">
-                          {/* Icon-ish chip */}
-                          <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white">
-                            {xpToast.leveledUp ? "⬆️" : "★"}
-                          </span>
-
-                          <div className="leading-tight">
-                            {xpToast.leveledUp ? (
-                              <>
-                                <div className="font-semibold">Level Up!</div>
-                                <div>Now Level {g.currentLevel}</div>
-                              </>
-                            ) : (
-                              <>
-                                <div className="font-semibold">XP +{xpToast.delta}</div>
-                                <div>
-                                  {g.xpProgress.intoLevel}/{g.nextLevelAt - g.xpProgress.toNext} to next
-                                </div>
-                              </>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    )}
 
                     {open && (
                       <div
@@ -246,6 +169,23 @@ export default function Navbar() {
                 </>
               ) : (
                 <>
+                  <Link
+                    to="/demo"
+                    className="relative inline-block px-6 py-3 font-semibold text-white rounded-xl bg-gradient-to-r from-pink-500 via-yellow-400 to-blue-500 bg-[length:200%_200%] animate-gradient shadow-lg transition transform hover:scale-105 before:absolute before:inset-0 before:-z-10 before:rounded-xl before:blur-md before:bg-gradient-to-r before:from-pink-500 before:via-yellow-400 before:to-blue-500 before:bg-[length:200%_200%] before:animate-gradient"
+                  >
+                    Free Demo
+                  </Link>
+
+                  <style>{`
+        @keyframes gradient {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+        .animate-gradient {
+          animation: gradient 4s ease infinite;
+        }
+      `}</style>
                   <Link
                     to="/pricing"
                     className="hover:underline transition-colors duration-200"

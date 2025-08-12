@@ -12,9 +12,14 @@ import { useAlert } from "./components/contexts/AlertContext";
 import { useEffect } from "react";
 import ChangePasswordPage from "./pages/ChangePasswordPage";
 import Terms from "./pages/Terms";
+import LandingPage from "./pages/LandingPage.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
+import GlobalXpToast from "./components/GlobalXpToast.jsx";
 
 export default function App() {
   const { showAlert } = useAlert(); // Example alert system
+  // Hide navbar if the user is in the chat page
+  const hideNavbar = location.pathname.startsWith("/dashboard")
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -25,9 +30,11 @@ export default function App() {
   }, [location.search, showAlert]);
   return (
     <>
-      <Navbar />
+      {!hideNavbar &&<Navbar />}
       <Routes>
-        <Route path="/" element={<Optimizer />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/dashboard" element ={<Dashboard/>} />
+        <Route path="/demo" element={<Optimizer />} />
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/profile" element={<Settings />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -36,6 +43,7 @@ export default function App() {
         <Route path="/payment-success" element={<PaymentConfirmation />} />
         <Route path="/terms" element={<Terms/>} />
       </Routes>
+      <GlobalXpToast />
       <Footer />
     </>
   )
