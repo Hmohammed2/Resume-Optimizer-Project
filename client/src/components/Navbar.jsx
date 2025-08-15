@@ -1,30 +1,11 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import { useAuth } from "../components/contexts/AuthContext";
 import LoginModal from "./LoginModal";
 import RegisterModal from "./RegisterModal";
-import { useAlert } from "./contexts/AlertContext";
 import { useGamification } from "./contexts/GamificationContext";
-import { Avatar } from "../utils/Avatar";
-import XpBarRPG from "./XpBarRPG";
-
-function XpBar({ ratio }) {
-  return (
-    <div className="w-24 h-1.5 rounded-full bg-gray-200 overflow-hidden">
-      <div
-        className="h-full bg-gradient-to-r from-indigo-600 to-cyan-400"
-        style={{ width: `${Math.max(0, Math.min(1, ratio)) * 100}%` }}
-        aria-label="XP progress to next level"
-      />
-    </div>
-  );
-}
 
 export default function Navbar() {
-  const navigate = useNavigate();
-  const { user, logout } = useAuth();
-  const { showAlert } = useAlert();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
@@ -49,34 +30,8 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    if (!g.state.weeklyChallenge.active && !g.state.weeklyChallenge.completedAt) {
-      g.startWeeklyChallenge();
-    }
-  }, []);
-
-  const handleLogout = () => {
-    logout();
-    navigate("/");
-    showAlert("You have successfully logged out!", "success");
-  };
-
-  const isPro = (() => {
-    const sub = user?.subscription;
-    if (!sub) return false;
-
-    // handle if subscription is stored as an array or single object
-    const s = Array.isArray(sub) ? sub[0] : sub;
-    const type = s?.type ?? s?.subscription_type;
-    const status = s?.status ?? s?.subscription_status;
-    const endsAt = s?.current_period_end ? new Date(s.current_period_end) : null;
-
-    return (
-      type === 'pro' &&
-      status === 'active' &&
-      (!endsAt || endsAt > new Date())
-    );
-  })();
-  const proOutline = "border-2 border-yellow-400 bg-yellow-100 dark:bg-yellow-900/10";
+    document.body.style.overflow = menuOpen ? "hidden" : "auto";
+  }, [menuOpen]);
 
   return (
     <>
@@ -86,11 +41,12 @@ export default function Navbar() {
         onClose={() => setIsRegisterOpen(false)}
       />
       <nav
-        className={`fixed top-0 w-full z-40 transition-all duration-300 ${scrolled
+        className={`fixed top-0 w-full z-40 transition-all duration-300 ${scrolled && !menuOpen
           ? "bg-white/80 backdrop-blur shadow"
           : "bg-transparent text-white"
           }`}
       >
+
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
@@ -108,75 +64,15 @@ export default function Navbar() {
               className={`hidden md:flex items-center gap-6 text-sm md:text-base ${scrolled ? "text-gray-700" : "text-white"
                 }`}
             >
-              {user ? (
-                <>
+              <>
+                <Link
+                  to="/demo"
+                  className="relative inline-block px-6 py-3 font-semibold text-white rounded-xl bg-gradient-to-r from-pink-500 via-yellow-400 to-blue-500 bg-[length:200%_200%] animate-gradient shadow-lg transition transform hover:scale-105 before:absolute before:inset-0 before:-z-10 before:rounded-xl before:blur-md before:bg-gradient-to-r before:from-pink-500 before:via-yellow-400 before:to-blue-500 before:bg-[length:200%_200%] before:animate-gradient"
+                >
+                  Free Demo
+                </Link>
 
-                  {/* Avatar + dropdown */}
-                  <div className="relative" ref={menuRef}>
-                    <button
-                      onClick={() => setOpen(v => !v)}
-                      className="flex items-center gap-2 rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                      aria-haspopup="menu"
-                      aria-expanded={open ? "true" : "false"}
-                    >
-                      <div className={isPro ? proOutline + " rounded-full" : ""}>
-                        <Avatar user={user} size={32} />
-                      </div>
-                    </button>
-
-                    {open && (
-                      <div
-                        role="menu"
-                        className="absolute right-0 mt-2 w-48 rounded-xl bg-white text-gray-800 shadow-lg ring-1 ring-black/10 overflow-hidden z-50"
-                      >
-                        <div className="px-3 py-2 border-b">
-                          <p className="text-sm font-medium truncate text-gray-900">
-                            {user.firstName || user.email}
-                          </p>
-                          <p className="text-xs text-gray-500">
-                            L{g.currentLevel} • {g.xpProgress.intoLevel}/
-                            {g.nextLevelAt - g.xpProgress.toNext} XP
-                          </p>
-                        </div>
-                        <Link
-                          to="/profile"
-                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                          onClick={() => setOpen(false)}
-                        >
-                          Profile
-                        </Link>
-                        {!isPro && (
-                          <Link
-                            to="/pricing"
-                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                            onClick={() => setOpen(false)}
-                          >
-                            Upgrade
-                          </Link>
-                        )}
-                        <button
-                          onClick={() => {
-                            handleLogout();
-                            setOpen(false);
-                          }}
-                          className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50"
-                        >
-                          Logout
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <Link
-                    to="/demo"
-                    className="relative inline-block px-6 py-3 font-semibold text-white rounded-xl bg-gradient-to-r from-pink-500 via-yellow-400 to-blue-500 bg-[length:200%_200%] animate-gradient shadow-lg transition transform hover:scale-105 before:absolute before:inset-0 before:-z-10 before:rounded-xl before:blur-md before:bg-gradient-to-r before:from-pink-500 before:via-yellow-400 before:to-blue-500 before:bg-[length:200%_200%] before:animate-gradient"
-                  >
-                    Free Demo
-                  </Link>
-
-                  <style>{`
+                <style>{`
         @keyframes gradient {
           0% { background-position: 0% 50%; }
           50% { background-position: 100% 50%; }
@@ -186,26 +82,25 @@ export default function Navbar() {
           animation: gradient 4s ease infinite;
         }
       `}</style>
-                  <Link
-                    to="/pricing"
-                    className="hover:underline transition-colors duration-200"
-                  >
-                    Pricing
-                  </Link>
-                  <button
-                    onClick={() => setIsLoginOpen(true)}
-                    className="hover:underline transition-colors duration-200"
-                  >
-                    Login
-                  </button>
-                  <button
-                    onClick={() => setIsRegisterOpen(true)}
-                    className="text-sm px-3 py-2 rounded-md bg-indigo-600 text-white hover:bg-indigo-700 transition-colors duration-200"
-                  >
-                    Sign Up
-                  </button>
-                </>
-              )}
+                <Link
+                  to="/pricing"
+                  className="hover:underline transition-colors duration-200"
+                >
+                  Pricing
+                </Link>
+                <button
+                  onClick={() => setIsLoginOpen(true)}
+                  className="hover:underline transition-colors duration-200"
+                >
+                  Login
+                </button>
+                <button
+                  onClick={() => setIsRegisterOpen(true)}
+                  className="text-sm px-3 py-2 rounded-md bg-indigo-600 text-white hover:bg-indigo-700 transition-colors duration-200"
+                >
+                  Sign Up
+                </button>
+              </>
             </div>
 
             {/* Mobile Hamburger */}
@@ -218,74 +113,68 @@ export default function Navbar() {
               </button>
             </div>
           </div>
-
-          {/* Mobile Menu */}
+          {/* Mobile Menu Overlay */}
           {menuOpen && (
-            <div className="md:hidden mt-2 space-y-2 pb-4 px-6">
-              {user ? (
-                <>
-                  <div className="text-xs opacity-80">
-                    Level {g.currentLevel} • Streak {g.state.streak.days}d
-                  </div>
-                  <div className="mt-2">
-                    <XpBarRPG
-                      ratio={g.xpProgress.ratio}
-                      level={g.currentLevel}
-                      into={g.xpProgress.intoLevel}
-                      toNext={g.xpProgress.toNext}
-                      isPro={isPro}
-                      compact
-                    />
-                  </div>
-                  <Link to="/profile" className="block hover:underline">
-                    Profile
-                  </Link>
-                  {!isPro && (
-                    <Link
-                      to="/pricing"
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                      onClick={() => setOpen(false)}
-                    >
-                      Upgrade
-                    </Link>
-                  )}
-                  <button
-                    onClick={() => {
-                      handleLogout();
-                      setMenuOpen(false);
-                    }}
-                    className="block hover:underline w-full text-left"
+            <div
+              className="fixed inset-0 z-50 bg-black flex justify-start text-black"
+              onClick={() => setMenuOpen(false)}
+            >
+              <div
+                className="w-3/4 max-w-xs bg-white h-full p-6 flex flex-col gap-6 shadow-xl animate-slide-in"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  onClick={() => setMenuOpen(false)}
+                  className="self-end text-gray-600 hover:text-gray-800"
+                >
+                  <X size={28} />
+                </button>
+
+                <nav className="flex flex-col gap-4 mt-4">
+                  <Link
+                    to="/pricing"
+                    className="px-4 py-2 rounded-lg hover:bg-gray-100 transition"
+                    onClick={() => setMenuOpen(false)}
                   >
-                    Logout
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link to="/pricing" className="block hover:underline">
                     Pricing
                   </Link>
+
                   <button
                     onClick={() => {
                       setIsRegisterOpen(true);
                       setMenuOpen(false);
                     }}
-                    className="block hover:underline w-full text-left"
+                    className="px-4 py-2 rounded-lg hover:bg-gray-100 transition text-left"
                   >
                     Register
                   </button>
+
                   <button
                     onClick={() => {
                       setIsLoginOpen(true);
                       setMenuOpen(false);
                     }}
-                    className="block hover:underline w-full text-left"
+                    className="px-4 py-2 rounded-lg hover:bg-gray-100 transition text-left"
                   >
                     Login
                   </button>
-                </>
-              )}
+                </nav>
+              </div>
             </div>
           )}
+
+
+
+          {/* Animation */}
+          <style>{`
+@keyframes slideIn {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(0); }
+}
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out forwards;
+}
+`}</style>
         </div>
       </nav>
     </>
