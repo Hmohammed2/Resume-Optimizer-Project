@@ -10,6 +10,8 @@ import {
     HelpCircle,
     LogOut,
     Menu,
+    ListTodo,
+    FileText,
 } from 'lucide-react'
 
 // NOTE: adjust these import paths to wherever you saved the extracted components
@@ -23,11 +25,13 @@ import { useGamification } from '../components/contexts/GamificationContext'
 import { Avatar } from '../utils/Avatar'
 import SupportCard from '../components/profile/SupportCard'
 import { ResumeCard } from '../components/profile/ResumeCard.jsx'
+import ApplicationTracker from '../components/profile/ApplicationTracker.jsx'
 
 const TABS = [
     { key: 'Overview', icon: LayoutDashboard },
-    { key: 'Your Resume', icon: Gauge },
+    { key: 'Your Resume', icon: FileText },
     { key: 'Resume Optimizion', icon: Gauge },
+    { key: 'Application Tracker', icon: ListTodo },
     { key: 'Achievements', icon: Trophy },
     { key: 'Security', icon: Shield },
     { key: 'Billing', icon: CreditCard },
@@ -89,6 +93,8 @@ export default function Dashboard() {
                 return <ResumeCard />
             case 'Resume Optimizion':
                 return <Optimizer />
+            case 'Application Tracker':
+                return <ApplicationTracker />
             case 'Achievements':
                 return <Achievements />
             case 'Security':

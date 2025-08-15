@@ -22,6 +22,7 @@ const authRoutes = require('./routes/authRoutes')
 const paymentRoutes = require('./routes/paymentRoutes')
 const userRoutes = require('./routes/userRoutes')
 const gamificationRoutes = require('./routes/gamificationRoutes')
+const applicationRoutes = require('./routes/applicationRoutes')
 
 const corsOptions = {
   origin: [process.env.BACKEND_URL, process.env.FRONTEND_URL],
@@ -43,6 +44,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/user", userRoutes);
 app.use("/api/gamification", gamificationRoutes);
+app.use("/api/applications", applicationRoutes);
 
 app.listen(port, () => {
   logger.info(`Server listening at ${port}`);

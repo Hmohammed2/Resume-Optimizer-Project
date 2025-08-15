@@ -4,6 +4,7 @@ const Usage = require('../model/Usage');       // as defined before
 const User = require('../model/User');
 const Optimization = require('../model/Optimization');
 const { parseOpenAIResponse } = require("../utils/parseOpenAIResponse");
+const { encryptResume, decryptResume } = require("../utils/Encryption")
 
 async function extractKeywords(req, res) {
   const { jobDescription } = req.body;

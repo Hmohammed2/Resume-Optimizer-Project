@@ -6,31 +6,54 @@ const MessageModal = ({
   onConfirm,
   title,
   text,
-  confirmText = 'Proceed',
+  confirmText = "Proceed",
   disableConfirm = false,
 }) => {
   useEffect(() => {
-    document.body.style.overflow = isOpen ? 'hidden' : 'auto';
+    document.body.style.overflow = isOpen ? "hidden" : "auto";
+    return () => {
+      document.body.style.overflow = "auto";
+    };
   }, [isOpen]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 backdrop-blur-sm flex items-center justify-center z-[50]">
-      <div className="p-6 rounded-2xl shadow-lg w-96 animate-fadeIn bg-white">
-        <h2 className="text-xl text-black font-semibold mb-4 text-center">{title}</h2>
-        <p className="text-black text-center p-4 whitespace-pre-wrap">{text}</p>
-        <div className="flex justify-between">
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-[50]">
+      <div className="relative bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-96 max-w-[90%] p-6 animate-fadeIn scale-95 motion-safe:animate-scaleUp">
+        {/* Close Button */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition"
+          aria-label="Close"
+        >
+          ✕
+        </button>
+
+        {/* Title */}
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white text-center mb-3">
+          {title}
+        </h2>
+
+        {/* Text */}
+        <p className="text-gray-700 dark:text-gray-300 text-center mb-6 whitespace-pre-wrap">
+          {text}
+        </p>
+
+        {/* Buttons */}
+        <div className="flex justify-center gap-4">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-800 transition"
+            className="px-5 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white font-semibold shadow-md transition-all transform hover:scale-105"
           >
-            Go back
+            Cancel
           </button>
           <button
             onClick={onConfirm}
             disabled={disableConfirm}
-            className={`px-4 py-2 rounded-lg bg-green-600 text-white font-semibold hover:bg-green-800 transition ${disableConfirm ? 'opacity-50 cursor-not-allowed' : ''}`}
+            className={`px-5 py-2 rounded-xl bg-gradient-to-r from-green-400 to-green-600 text-white font-semibold shadow-md transition-all transform hover:scale-105 ${
+              disableConfirm ? "opacity-50 cursor-not-allowed" : ""
+            }`}
           >
             {confirmText}
           </button>
