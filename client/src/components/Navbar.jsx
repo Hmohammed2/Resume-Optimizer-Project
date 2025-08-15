@@ -1,9 +1,8 @@
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import LoginModal from "./LoginModal";
 import RegisterModal from "./RegisterModal";
-import { useGamification } from "./contexts/GamificationContext";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -12,13 +11,17 @@ export default function Navbar() {
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
-  const g = useGamification();
+
+  const location = useLocation();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Force "scrolled" styles on /demo
+  const isDemoPage = location.pathname === "/demo";
 
   useEffect(() => {
     function onDocClick(e) {
@@ -41,8 +44,8 @@ export default function Navbar() {
         onClose={() => setIsRegisterOpen(false)}
       />
       <nav
-        className={`fixed top-0 w-full z-40 transition-all duration-300 ${scrolled && !menuOpen
-          ? "bg-white/80 backdrop-blur shadow"
+        className={`fixed top-0 w-full z-40 transition-all duration-300 ${(scrolled || isDemoPage) && !menuOpen
+          ? "bg-white/80 backdrop-blur shadow text-gray-700"
           : "bg-transparent text-white"
           }`}
       >
@@ -61,7 +64,7 @@ export default function Navbar() {
 
             {/* Desktop Menu */}
             <div
-              className={`hidden md:flex items-center gap-6 text-sm md:text-base ${scrolled ? "text-gray-700" : "text-white"
+              className={`hidden md:flex items-center gap-6 text-sm md:text-base ${scrolled || isDemoPage ? "text-gray-700" : "text-white"
                 }`}
             >
               <>
@@ -107,7 +110,7 @@ export default function Navbar() {
             <div className="md:hidden flex items-center">
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
-                className={`${scrolled ? "text-gray-700" : "text-white"}`}
+                className={`${scrolled || isDemoPage ? "text-gray-700" : "text-white"}`}
               >
                 {menuOpen ? <X size={24} /> : <Menu size={24} />}
               </button>
@@ -131,6 +134,24 @@ export default function Navbar() {
                 </button>
 
                 <nav className="flex flex-col gap-4 mt-4">
+                  <Link
+                    to="/demo"
+                    onClick={() => setMenuOpen(false)}
+                    className="relative inline-block px-6 py-3 font-semibold text-white rounded-xl bg-gradient-to-r from-pink-500 via-yellow-400 to-blue-500 bg-[length:200%_200%] animate-gradient shadow-lg transition transform hover:scale-105 before:absolute before:inset-0 before:-z-10 before:rounded-xl before:blur-md before:bg-gradient-to-r before:from-pink-500 before:via-yellow-400 before:to-blue-500 before:bg-[length:200%_200%] before:animate-gradient"
+                  >
+                    Free Demo
+                  </Link>
+
+                  <style>{`
+        @keyframes gradient {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+        .animate-gradient {
+          animation: gradient 4s ease infinite;
+        }
+      `}</style>
                   <Link
                     to="/pricing"
                     className="px-4 py-2 rounded-lg hover:bg-gray-100 transition"
