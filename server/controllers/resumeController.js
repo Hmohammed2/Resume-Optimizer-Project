@@ -2,6 +2,7 @@ const openai = require("../config/openai");
 const logger = require("../logger");
 const Usage = require('../model/Usage');       // as defined before
 const User = require('../model/User');
+const Resume = require('../model/Resume');
 const Optimization = require('../model/Optimization');
 const { parseOpenAIResponse } = require("../utils/parseOpenAIResponse");
 const { encryptResume, decryptResume } = require("../utils/Encryption")
@@ -511,5 +512,74 @@ Example:
   }
 }
 
+// Controller to save resume
+async function saveResume(req, res) {
+  try {
+    const { resumeData } = req.body;
+    const userId = req.user.id;
 
-module.exports = { createOptimization, extractKeywords, improvementSuggestions, analyzeInitial };
+    if (!resumeData || !userId) {
+      return res.status(400).json({ error: "User ID and resume data are required" });
+    }
+    // Convert resume object to buffer
+    const buffer = Buffer.from(JSON.stringify(resumeData));
+    // Encrypt the buffer
+    const encryptedBuffer = encryptResume(buffer);
+    // Generate a unique filename (optional)
+    const fileName = `resume_${Date.now()}.enc`;
+    // Save to MongoDB
+    const resume = new Resume({
+      userId,
+      fileName,
+      encryptedData: encryptedBuffer,
+    });
+
+    await resume.save();
+
+    res.status(200).json({ message: "Resume saved successfully", resumeId: resume._id });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to save resume" });
+  }
+}
+
+// Controller to read resume (optional)
+// Get all resumes for the logged-in user
+// Controller to get all resumes for a user
+async function getResumes(req, res) {
+  try {
+    const userId = req.user.id;
+    if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+    // Fetch all resumes for this user
+    const resumes = await Resume.find({ userId });
+
+    // Decrypt each resume safely
+    const decryptedResumes = resumes.map((resume) => {
+      try {
+        const decryptedBuffer = decryptResume(resume.encryptedData);
+        const resumeData = JSON.parse(decryptedBuffer.toString());
+        return {
+          id: resume._id,
+          fileName: resume.fileName,
+          ...resumeData,
+        };
+      } catch (err) {
+        console.error(`Failed to decrypt resume ${resume._id}:`, err.message);
+        return null; // Skip corrupt resumes
+      }
+    }).filter(Boolean); // Remove nulls
+
+    res.status(200).json({ resumes: decryptedResumes });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to retrieve resumes" });
+  }
+}
+
+
+
+module.exports = {
+  createOptimization, extractKeywords,
+  improvementSuggestions, analyzeInitial, saveResume, getResumes
+};

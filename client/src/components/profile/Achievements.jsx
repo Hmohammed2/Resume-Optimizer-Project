@@ -10,7 +10,6 @@ const Achievements = () => {
             {/* Gamification Section */}
             <div className="bg-white rounded-3xl shadow-lg overflow-hidden mt-6 mb-6">
                 <div className="p-8">
-                    <h2 className="text-xl font-semibold text-black mb-4">Achievements</h2>
 
                     {/* XP & Level */}
                     <div className="mb-4">

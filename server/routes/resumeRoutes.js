@@ -1,8 +1,8 @@
 const express = require('express');
 const rateLimit = require("express-rate-limit");
 const multer = require('multer');
-const { createOptimization, extractKeywords, improvementSuggestions, analyzeInitial } = require("../controllers/resumeController");
-const { optionalAuth } = require('../middleware/authMiddleware');
+const { createOptimization, extractKeywords, improvementSuggestions, analyzeInitial, getResume, saveResume, getResumes } = require("../controllers/resumeController");
+const { optionalAuth, authMiddleware, ensureSelfParam } = require('../middleware/authMiddleware');
 const { importResume, exportDocx,
     exportPdfResume, exportPdfCoverLetter } = require('../services/resumeExporter');
 
@@ -17,14 +17,17 @@ const limiter = rateLimit({
 });
 
 const upload = multer({ dest: "uploads/" });
+router.use(express.json())
 
-router.post("/create", optionalAuth, express.json(), limiter, createOptimization);
-router.post("/analyze-initial", optionalAuth, express.json(), limiter, analyzeInitial);
-router.post("/improvement-suggestions", optionalAuth, express.json(), limiter, improvementSuggestions)
-router.post("/extract-keywords", optionalAuth, express.json(), limiter, extractKeywords);
+router.post("/create", optionalAuth, limiter, createOptimization);
+router.post("/analyze-initial", optionalAuth, limiter, analyzeInitial);
+router.post("/improvement-suggestions", optionalAuth, limiter, improvementSuggestions)
+router.post("/extract-keywords", optionalAuth, limiter, extractKeywords);
 router.post("/import", upload.single("resume"), importResume);
-router.post("/export/pdfResume", express.json(), limiter, exportPdfResume);
-router.post("/export/pdfCoverLetter", express.json(), limiter, exportPdfCoverLetter);
-router.post("/export/docx", express.json(), limiter, exportDocx);
+router.post("/export/pdfResume", limiter, exportPdfResume);
+router.post("/export/pdfCoverLetter", limiter, exportPdfCoverLetter);
+router.post("/export/docx", limiter, exportDocx);
+router.get("/", authMiddleware, getResumes);
+router.post("/save", authMiddleware, saveResume);
 
 module.exports = router

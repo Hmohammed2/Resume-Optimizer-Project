@@ -126,8 +126,6 @@ export default function OverviewStats() {
 
   const xpPct = Math.round((Number(xpProgress?.ratio) || 0) * 100)
 
-  console.log(applications)
-
   return (
     <>
       <section className="space-y-4">
@@ -196,7 +194,7 @@ export default function OverviewStats() {
             ) : recent.length ? (
               <ul className="mt-4 divide-y divide-gray-100">
                 {recent.map((a) => (
-                  <li key={a.id} className="py-3 flex items-start justify-between gap-4">
+                  <li key={a._id} className="py-3 flex items-start justify-between gap-4">
                     <span className="text-sm text-gray-700">Created Application to {a.company}. Applied on {a.appliedDate}</span>
                     <span className="text-xs text-gray-400 whitespace-nowrap">
                       {new Date(a.createdAt).toLocaleString()}

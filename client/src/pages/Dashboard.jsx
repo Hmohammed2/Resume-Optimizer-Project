@@ -32,7 +32,7 @@ const TABS = [
     { key: 'Your Resume', icon: FileText },
     { key: 'Resume Optimizion', icon: Gauge },
     { key: 'Application Tracker', icon: ListTodo },
-    { key: 'Achievements', icon: Trophy },
+    { key: 'Achievements & Progress', icon: Trophy },
     { key: 'Security', icon: Shield },
     { key: 'Billing', icon: CreditCard },
     { key: 'Support', icon: HelpCircle },
@@ -95,7 +95,7 @@ export default function Dashboard() {
                 return <Optimizer />
             case 'Application Tracker':
                 return <ApplicationTracker />
-            case 'Achievements':
+            case 'Achievements & Progress':
                 return <Achievements />
             case 'Security':
                 return <SecurityCard />

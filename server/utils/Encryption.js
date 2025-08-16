@@ -2,8 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
-// AES key for encryption (should come from env in production)
-const MASTER_KEY = crypto.randomBytes(32); // Replace with process.env.MASTER_KEY
+const MASTER_KEY = Buffer.from(process.env.MASTER_KEY, "hex"); 
 
 const RESUME_STORAGE_PATH = path.join(__dirname, "resumes");
 if (!fs.existsSync(RESUME_STORAGE_PATH)) {

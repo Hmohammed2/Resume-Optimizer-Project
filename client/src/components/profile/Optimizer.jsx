@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useAlert } from '../contexts/AlertContext'
 import { DownloadCloud, FileArchive, FileText, UploadCloud, Wand2 } from 'lucide-react'
 import { useGamification, initBaselineIfNeeded, rewardAfterOptimization } from '../contexts/GamificationContext'
+import OutputModal from './OutputModal.jsx'
 
 function calculateMatchScore(resumeText, keywords) {
     const resumeLower = resumeText.toLowerCase()
@@ -49,6 +50,7 @@ export default function Optimizer() {
     const [initialAnalysis, setInitialAnalysis] = useState(null)
     const [suggestions, setSuggestions] = useState(null)
     const [loadingSuggestions, setLoadingSuggestions] = useState(false)
+    const [isOutputOpen, setIsOutputOpen] = useState(false)
     const [rightTab, setRightTab] = useState('builder') // 'builder' | 'output'
     const [leftTab, setLeftTab] = useState('New') // 'New' | 'Existing'
     const [flashOutput, setFlashOutput] = useState(false);
@@ -531,8 +533,9 @@ export default function Optimizer() {
                                 <button
                                     onClick={() => {
                                         if (output) {
-                                            setRightTab('output');
-                                            setFlashOutput(false); // stop flashing once user views Output
+                                            setRightTab("output");
+                                            setIsOutputOpen(true);   // ✅ call it, don’t wrap in arrow fn
+                                            setFlashOutput(false);   // stop flashing once user views Output
                                         }
                                     }}
                                     disabled={!output}
@@ -711,120 +714,13 @@ export default function Optimizer() {
                             </div>
                         ) : (
                             // === OUTPUT (moved here from below) ===
-                            <div className="p-4 sm:p-6">
-                                <button
-                                    className="w-full mb-3 py-3 text-sm sm:text-base font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow transition"
-                                    disabled
-                                // onClick={handleAddToTracker} // Your function to handle adding to tracker
-                                >
-                                    Add to Application Tracker
-                                </button>
-                                <button
-                                    className="w-full mb-6 py-3 text-sm sm:text-base font-semibold text-white bg-green-600 hover:bg-green-700 rounded-lg shadow transition"
-                                    disabled
-                                // onClick={handleAddToTracker} // Your function to handle adding to tracker
-                                >
-                                    Save Optimized Resume
-                                </button>
-                                {output ? (
-                                    <div className="space-y-8">
-                                        <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm text-sm sm:text-base">
-                                            <h1 className="text-xl sm:text-2xl font-bold">{output.Contact?.Name}</h1>
-                                            <p className="mt-2 flex flex-col sm:flex-row sm:space-x-4 text-sm sm:text-base">
-                                                {output.Contact?.Email && (
-                                                    <a href={`mailto:${output.Contact.Email}`} className="text-blue-600 hover:underline">
-                                                        {output.Contact.Email}
-                                                    </a>
-                                                )}
-                                                {output.Contact?.Phone && <span>{output.Contact.Phone}</span>}
-                                            </p>
-                                            {output.Contact?.Links?.length > 0 && (
-                                                <div className="mt-2 overflow-x-auto">
-                                                    <div className="flex space-x-2">
-                                                        {output.Contact.Links.map((link, index) => (
-                                                            <a
-                                                                key={index}
-                                                                href={link}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                className="inline-block max-w-full break-words text-blue-600 hover:underline bg-gray-100 px-2 py-1 rounded text-xs sm:text-sm"
-                                                            >
-                                                                {link}
-                                                            </a>
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                            )}
-                                            <p className="mt-4">
-                                                {highlightNewKeywords(output.ProfessionalSummary, analysis?.newlyAddedKeywords)}
-                                            </p>
-                                        </div>
-
-                                        <section>
-                                            <h2 className="text-xl font-bold mb-2">Experience</h2>
-                                            {output.Experience.map((exp, i) => (
-                                                <div key={i} className="mb-4">
-                                                    <p className="font-semibold">
-                                                        {exp.title} @ {exp.company}{' '}
-                                                        <span className="text-gray-500">({exp.dates})</span>
-                                                    </p>
-                                                    <ul className="list-disc list-inside">
-                                                        {(exp.optimizedBullets || exp.bullets).map((b, j) => (
-                                                            <li key={j}>{highlightNewKeywords(b, analysis?.newlyAddedKeywords)}</li>
-                                                        ))}
-                                                    </ul>
-                                                </div>
-                                            ))}
-                                        </section>
-
-                                        <section>
-                                            <h2 className="text-xl font-bold mb-2">Education</h2>
-                                            {output.Education.map((edu, i) => (
-                                                <p key={i} className="mb-2">
-                                                    <strong>{edu.degree}</strong>, {edu.institution}{' '}
-                                                    <span className="text-gray-500">({edu.dates})</span>
-                                                </p>
-                                            ))}
-                                        </section>
-
-                                        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <div>
-                                                <h2 className="text-xl font-bold mb-2">Skills</h2>
-                                                <ul className="list-disc list-inside">
-                                                    {output.Skills.map((s, i) => (
-                                                        <li key={i}>{highlightNewKeywords(s, analysis?.newlyAddedKeywords)}</li>
-                                                    ))}
-                                                </ul>
-                                            </div>
-                                            <div>
-                                                <h2 className="text-xl font-bold mb-2">Certifications</h2>
-                                                <ul className="list-disc list-inside">
-                                                    {output.Certifications.length
-                                                        ? output.Certifications.map((c, i) => <li key={i}>{c}</li>)
-                                                        : <li>None</li>}
-                                                </ul>
-                                            </div>
-                                        </section>
-
-                                        <div>
-                                            <h2 className="text-xl font-bold mb-2">Cover Letter</h2>
-                                            <div className="bg-white p-4 rounded-lg border shadow-sm text-sm">
-                                                <p className="mb-4 font-medium">{output.CoverLetter.ContactInfo}</p>
-                                                {output.CoverLetter.MainBody.map((paragraph, index) => (
-                                                    <p key={index} className="mb-3">{paragraph}</p>
-                                                ))}
-                                                <p className="mt-4 font-medium">{output.CoverLetter.Closing}</p>
-                                            </div>
-                                        </div>
-
-                                        <p className="text-xs text-gray-500 mt-2">
-                                            *No guarantees of employment or interview outcomes. Resume optimization is provided for informational purposes only.
-                                        </p>
-                                    </div>
-                                ) : (
-                                    <div className="p-6 text-sm text-gray-500">Generate output in the Builder tab to view it here.</div>
-                                )}
-                            </div>
+                            <OutputModal
+                                isOpen={isOutputOpen}
+                                onClose={() => setIsOutputOpen(false)}
+                                output={output}
+                                analysis={analysis}
+                                highlightNewKeywords={highlightNewKeywords}
+                            />
                         )}
                     </div>
                 </div>

@@ -120,7 +120,7 @@ const ApplicationTracker = () => {
     return (
         <div>
             {/* Header */}
-            <div className="flex justify-between items-center bg-gray-100 p-4 rounded-lg shadow-md mb-4">
+            <header className="flex justify-between items-center bg-gray-100 p-4 rounded-lg shadow-md mb-4">
                 <p className="font-semibold">Keep track of all of your applications</p>
                 <button
                     onClick={() => setShowForm(!showForm)}
@@ -129,7 +129,7 @@ const ApplicationTracker = () => {
                     <Plus size={18} />
                     <span className="hidden sm:inline">Add Job</span>
                 </button>
-            </div>
+            </header>
 
             {/* Add Job Form */}
             {showForm && (
