@@ -64,8 +64,8 @@ const Footer = () => {
         {/* Legal Links */}
         <div className="container mx-auto px-4 mt-8 text-center space-x-6">
           <a href="/terms" className="text-gray-400 hover:text-gray-200 transition-colors duration-200">Terms &amp; Conditions</a>
-          {/* <a href="/privacy" className="text-gray-400 hover:text-gray-200 transition-colors duration-200">Privacy Policy</a>
-          <a href="/cookies" className="text-gray-400 hover:text-gray-200 transition-colors duration-200">Cookies Policy</a> */}
+          <a href="/privacy" className="text-gray-400 hover:text-gray-200 transition-colors duration-200">Privacy Policy</a>
+          {/* <a href="/cookies" className="text-gray-400 hover:text-gray-200 transition-colors duration-200">Cookies Policy</a> */}
         </div>
 
         {/* Copyright */}

@@ -515,7 +515,7 @@ Example:
 // Controller to save resume
 async function saveResume(req, res) {
   try {
-    const { resumeData } = req.body;
+    const { resumeData, fileName } = req.body;
     const userId = req.user.id;
 
     if (!resumeData || !userId) {
@@ -526,11 +526,11 @@ async function saveResume(req, res) {
     // Encrypt the buffer
     const encryptedBuffer = encryptResume(buffer);
     // Generate a unique filename (optional)
-    const fileName = `resume_${Date.now()}.enc`;
+    const DefaultfileName = `resume_${Date.now()}.enc`;
     // Save to MongoDB
     const resume = new Resume({
       userId,
-      fileName,
+      fileName: fileName || DefaultfileName,
       encryptedData: encryptedBuffer,
     });
 

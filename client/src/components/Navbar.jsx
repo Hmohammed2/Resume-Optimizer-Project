@@ -21,7 +21,7 @@ export default function Navbar() {
   }, []);
 
   // Force "scrolled" styles on /demo
-  const isDemoPage = location.pathname === "/demo";
+  const isDemoPage = location.pathname !== "/"
 
   useEffect(() => {
     function onDocClick(e) {

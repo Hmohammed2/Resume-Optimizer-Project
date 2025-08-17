@@ -29,7 +29,7 @@ import ApplicationTracker from '../components/profile/ApplicationTracker.jsx'
 
 const TABS = [
     { key: 'Overview', icon: LayoutDashboard },
-    { key: 'Your Resume', icon: FileText },
+    { key: 'Saved Outputs', icon: FileText },
     { key: 'Resume Optimizion', icon: Gauge },
     { key: 'Application Tracker', icon: ListTodo },
     { key: 'Achievements & Progress', icon: Trophy },
@@ -89,8 +89,8 @@ export default function Dashboard() {
         switch (selectedTab) {
             case 'Overview':
                 return <OverviewStats />
-            case 'Your Resume':
-                return <ResumeCard />
+            case 'Saved Outputs':
+                return <ResumeCard setSelectedTab={setSelectedTab} />
             case 'Resume Optimizion':
                 return <Optimizer />
             case 'Application Tracker':

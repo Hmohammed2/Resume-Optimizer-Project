@@ -2,6 +2,7 @@ import { X, Edit3, Save } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useAlert } from "../contexts/AlertContext.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
+import ConsentModal from "../ConsentModal.jsx";
 
 const BACKEND = import.meta.env.VITE_BACKEND_URL
 
@@ -19,14 +20,22 @@ export default function OutputModal({
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const { showAlert } = useAlert()
-
-
-    if (!isOpen) return null;
+    const [showConsent, setShowConsent] = useState(false);
+    const [hasConsented, setHasConsented] = useState(false); // persist consent for session
+    const [filename, setFilename] = useState("Optimized Output v1")
 
     useEffect(() => {
         setEditedOutput(output);
         setOriginalOutput(output);
     }, [output]);
+
+    // Load consent from localStorage on mount
+    useEffect(() => {
+        const consentFlag = localStorage.getItem("resumeConsent");
+        if (consentFlag === "true") setHasConsented(true);
+    }, []);
+
+    if (!isOpen) return null;
 
     const toggleEdit = () => {
         if (isEditing) {
@@ -39,12 +48,22 @@ export default function OutputModal({
     const handleChange = (path, value) => {
         setEditedOutput((prev) => {
             const keys = path.split(".");
-            return keys.reduceRight((acc, key, i) => {
-                if (i === keys.length - 1) return { ...prev[key], [key]: value };
-                return { ...prev[key], [key]: acc };
-            }, value);
+            const updated = { ...prev }; // clone root
+            let obj = updated;
+            for (let i = 0; i < keys.length - 1; i++) {
+                const key = keys[i];
+
+                // clone each nested object/array along the path
+                obj[key] = Array.isArray(obj[key]) ? [...obj[key]] : { ...obj[key] };
+
+                obj = obj[key];
+            }
+            // finally update the leaf
+            obj[keys[keys.length - 1]] = value;
+            return updated;
         });
     };
+
 
     const highlightDiff = (path, value) => {
         let original = originalOutput;
@@ -62,7 +81,27 @@ export default function OutputModal({
         return value;
     };
 
+    const handleSaveClick = () => {
+        if (!hasConsented) {
+            setShowConsent(true); // show disclaimer modal first
+        } else {
+            handleSave(); // user already consented, save immediately
+        }
+    };
+
+    const handleConsentConfirm = () => {
+        localStorage.setItem("resumeConsent", "true"); // persist consent
+        setHasConsented(true);
+        setShowConsent(false);
+        handleSave();
+    };
+
     const handleSave = async () => {
+
+        if (!filename.trim()) {
+            setError("Please enter a filename before saving.");
+            return;
+        }
         setLoading(true);
         setError(null);
 
@@ -73,7 +112,7 @@ export default function OutputModal({
                     "Content-Type": "application/json",
                 },
                 credentials: "include",
-                body: JSON.stringify({ resumeData: editedOutput }),
+                body: JSON.stringify({ fileName: filename, resumeData: editedOutput }),
             });
 
             const data = await response.json();
@@ -121,15 +160,23 @@ export default function OutputModal({
                 </div>
 
                 {/* Edit Toggle */}
-                <div className="flex justify-end px-4 pt-3">
+                <div className="flex items-center gap-3 px-4 pt-3">
+                    <input
+                        type="text"
+                        value={filename}
+                        onChange={(e) => setFilename(e.target.value)}
+                        placeholder="Enter filename..."
+                        className="flex-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring focus:ring-blue-300"
+                    />
                     <button
                         onClick={toggleEdit}
-                        className="flex items-center gap-2 px-3 py-1 text-sm font-medium rounded-md bg-indigo-600 text-white hover:bg-indigo-700"
+                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-indigo-600 text-white hover:bg-indigo-700 transition"
                     >
                         {isEditing ? <Save size={16} /> : <Edit3 size={16} />}
-                        {isEditing ? "Save" : "Edit"}
+                        <span>{isEditing ? "Save" : "Edit"}</span>
                     </button>
                 </div>
+
 
                 <div className="p-4 sm:p-6">
                     {editedOutput ? (
@@ -153,7 +200,7 @@ export default function OutputModal({
                                             </h1>
                                         )}
 
-                                        <p className="mt-2 text-sm sm:text-base flex flex-wrap items-center justify-center gap-2">
+                                        <div className="mt-2 text-sm sm:text-base flex flex-wrap items-center justify-center gap-2">
                                             {editedOutput.Contact?.Email &&
                                                 (isEditing ? (
                                                     <input
@@ -215,7 +262,7 @@ export default function OutputModal({
                                                     </div>
                                                 </div>
                                             )}
-                                        </p>
+                                        </div>
                                     </header>
 
                                     {/* Professional Summary */}
@@ -225,7 +272,7 @@ export default function OutputModal({
                                         </h2>
                                         {isEditing ? (
                                             <textarea
-                                                value={editedOutput.ProfessionalSummary}
+                                                value={editedOutput?.ProfessionalSummary}
                                                 onChange={(e) =>
                                                     handleChange("ProfessionalSummary", e.target.value)
                                                 }
@@ -236,10 +283,10 @@ export default function OutputModal({
                                             <p>
                                                 {highlightNewKeywords && highlightNewKeywords !== (() => { })
                                                     ? highlightNewKeywords(
-                                                        editedOutput.ProfessionalSummary,
+                                                        editedOutput?.ProfessionalSummary,
                                                         analysis?.newlyAddedKeywords
-                                                    )
-                                                    : editedOutput.ProfessionalSummary
+                                                    ) || editedOutput?.ProfessionalSummary
+                                                    : editedOutput?.ProfessionalSummary
                                                 }
                                             </p>
                                         )}
@@ -250,7 +297,7 @@ export default function OutputModal({
                                         <h2 className="text-lg font-bold tracking-widest border-b border-gray-400 mb-3">
                                             PROFESSIONAL EXPERIENCE
                                         </h2>
-                                        {editedOutput.Experience.map((exp, i) => (
+                                        {editedOutput?.Experience.map((exp, i) => (
                                             <div key={i} className="mb-5">
                                                 <div className="flex justify-between text-sm font-semibold">
                                                     <span>
@@ -288,7 +335,7 @@ export default function OutputModal({
                                                         ) : (
                                                             <li key={j}>
                                                                 {highlightNewKeywords
-                                                                    ? highlightNewKeywords(b, analysis?.newlyAddedKeywords)
+                                                                    ? highlightNewKeywords(b, analysis?.newlyAddedKeywords) || b
                                                                     : b
                                                                 }
                                                             </li>
@@ -304,7 +351,7 @@ export default function OutputModal({
                                         <h2 className="text-lg font-bold tracking-widest border-b border-gray-400 mb-3">
                                             EDUCATION
                                         </h2>
-                                        {editedOutput.Education.map((edu, i) => (
+                                        {editedOutput?.Education.map((edu, i) => (
                                             <div key={i} className="mb-3">
                                                 <div className="flex justify-between text-sm font-semibold">
                                                     <span>{edu.institution}</span>
@@ -360,11 +407,11 @@ export default function OutputModal({
                                                 <p className="text-sm">
                                                     <strong>Skills:</strong>{" "}
                                                     {highlightNewKeywords && highlightNewKeywords !== (() => { }) ? highlightNewKeywords(
-                                                        editedOutput.Skills?.join(", "),
-                                                        analysis?.newlyAddedKeywords) : editedOutput.Skills?.join(", ")
+                                                        editedOutput?.Skills?.join(", "),
+                                                        analysis?.newlyAddedKeywords) || editedOutput.Skills?.join(", ") : editedOutput.Skills?.join(", ")
                                                     }
                                                 </p>
-                                                {editedOutput.Certifications?.length > 0 && (
+                                                {editedOutput?.Certifications?.length > 0 && (
                                                     <p className="text-sm mt-1">
                                                         <strong>Certifications:</strong>{" "}
                                                         {editedOutput.Certifications.join(", ")}
@@ -382,7 +429,7 @@ export default function OutputModal({
                                     <h2 className="text-xl font-bold mb-2">Cover Letter</h2>
                                     {isEditing ? (
                                         <textarea
-                                            value={editedOutput.CoverLetter.MainBody.join("\n\n")}
+                                            value={editedOutput?.CoverLetter.MainBody.join("\n\n")}
                                             onChange={(e) =>
                                                 handleChange(
                                                     "CoverLetter.MainBody",
@@ -432,15 +479,26 @@ export default function OutputModal({
                         Cancel
                     </button>
                     <button
-                        onClick={handleSave}
+                        onClick={handleSaveClick}
                         className="flex-1 py-3 text-sm sm:text-base font-semibold text-white bg-green-600 hover:bg-green-700 rounded-lg shadow transition"
                         disabled={loading}
                     >
                         {loading ? "Saving..." : "Save"}
                     </button>
                 </div>
+                <ConsentModal
+                    isOpen={showConsent}
+                    onClose={() => setShowConsent(false)}
+                    onConfirm={handleConsentConfirm}
+                    title="Resume Privacy Consent"
+                    privacyText={`Your resume will be stored securely in our system with AES256 encryption. 
+                    By consenting, you allow us to save and process your resume for optimization and job matching. 
+                    Please read our full privacy policy carefully.`}
+                />
 
             </div>
+
+
         </div >
     );
 }

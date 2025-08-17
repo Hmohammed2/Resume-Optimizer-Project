@@ -1,13 +1,13 @@
-import { MapPin, Plus, Trash2 } from 'lucide-react'
+import { ArrowUpRight, Download, Eye, MapPin, Plus, Trash2 } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
-import { useAlert } from '../contexts/AlertContext.jsx'
-import { useGamification } from '../contexts/GamificationContext.jsx'
-import MessageModal from '../MessageModal.jsx'
-import OutputModal from './OutputModal.jsx'
+import { useAlert } from '../contexts/AlertContext'
+import { useGamification } from '../contexts/GamificationContext'
+import MessageModal from '../MessageModal'
+import OutputModal from './OutputModal'
 
 const BACKEND = import.meta.env.VITE_BACKEND_URL
 
-export const ResumeCard = () => {
+export const ResumeCard = ({ setSelectedTab }) => {
 
   const { showAlert } = useAlert()
   const [loading, setLoading] = useState(false)
@@ -56,67 +56,95 @@ export const ResumeCard = () => {
   }, []); // Empty dependency array ensures this runs once on mount
 
   // 1) Upload .docx and parse into text
-  const handleFileUpload = async (e) => {
-    setError(null);
-    const file = e.target.files[0];
-    if (!file) return;
 
-    // Check file type
-    if (file.type !== "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
-      showAlert("Invalid file type. Please upload a .docx file.", "error");
-      setError("Invalid file type. Please upload a .docx file.");
-      return;
-    }
+  // const handleFileUpload = async (e) => {
+  //   setError(null);
+  //   const file = e.target.files[0];
+  //   if (!file) return;
 
-    // Check file size (example: 5MB limit)
-    if (file.size > 5 * 1024 * 1024) {
-      showAlert("File too large. Please upload a file smaller than 5MB.", "error");
-      setError("File too large. Please upload a file smaller than 5MB.");
-      return;
-    }
+  //   // Check file type
+  //   if (file.type !== "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
+  //     showAlert("Invalid file type. Please upload a .docx file.", "error");
+  //     setError("Invalid file type. Please upload a .docx file.");
+  //     return;
+  //   }
 
-    const form = new FormData();
-    form.append("resume", file);
+  //   // Check file size (example: 5MB limit)
+  //   if (file.size > 5 * 1024 * 1024) {
+  //     showAlert("File too large. Please upload a file smaller than 5MB.", "error");
+  //     setError("File too large. Please upload a file smaller than 5MB.");
+  //     return;
+  //   }
 
+  //   const form = new FormData();
+  //   form.append("resume", file);
+
+  //   try {
+  //     setLoading(true);
+  //     const res = await fetch(`${BACKEND}/api/resume/import`, {
+  //       credentials: "include",
+  //       method: "POST",
+  //       body: form,
+  //     });
+  //     if (!res.ok) {
+  //       const err = await res.json();
+  //       throw new Error(err.error || "Upload failed");
+  //     }
+  //     const { text } = await res.json();
+
+  //     // Basic sanity check (too short to be a resume)
+  //     if (text.length < 100) {
+  //       throw new Error("The uploaded file doesn't seem to contain a valid resume.");
+  //     }
+
+  //     // Add new resume object
+  //     setResumes((prev) => [
+  //       ...prev,
+  //       {
+  //         id: Date.now(),         // temp unique ID
+  //         text,
+  //         role: "Untitled Role",  // placeholder editable
+  //         company: "",
+  //         location: "",
+  //         status: "Draft",
+  //       }
+  //     ]);
+  //     g.awardXp(10, "Imported resume");
+  //   } catch (err) {
+  //     console.error(err);
+  //     showAlert(`${err.message}`, "error")
+  //     setError(err.message);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+  const downloadResumePDF = async (output) => {
+    setError(null)
     try {
-      setLoading(true);
-      const res = await fetch(`${BACKEND}/api/resume/import`, {
-        credentials: "include",
-        method: "POST",
-        body: form,
-      });
+      const res = await fetch(`${BACKEND}/api/resume/export/pdfResume`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(output),
+      })
       if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || "Upload failed");
+        const err = await res.text()
+        throw new Error(err || 'PDF export failed')
       }
-      const { text } = await res.json();
-
-      // Basic sanity check (too short to be a resume)
-      if (text.length < 100) {
-        throw new Error("The uploaded file doesn't seem to contain a valid resume.");
-      }
-
-      // Add new resume object
-      setResumes((prev) => [
-        ...prev,
-        {
-          id: Date.now(),         // temp unique ID
-          text,
-          role: "Untitled Role",  // placeholder editable
-          company: "",
-          location: "",
-          status: "Draft",
-        }
-      ]);
-      g.awardXp(10, "Imported resume");
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'optimized_resume.pdf'
+      a.click()
+      URL.revokeObjectURL(url)
     } catch (err) {
-      console.error(err);
-      showAlert(`${err.message}`, "error")
-      setError(err.message);
-    } finally {
-      setLoading(false);
+      console.error(err)
+      showAlert(`${err.message}`, 'error')
+      setError(err.message)
     }
-  };
+  }
 
   if (loading) {
     return (
@@ -135,8 +163,8 @@ export const ResumeCard = () => {
         </div>
       )}
       <header className="flex justify-between items-center bg-gray-100 p-4 rounded-lg shadow-md mb-4">
-        <p className="font-semibold">Manage your saved resumes</p>
-        <label
+        <p className="font-semibold">Manage your saved outputs</p>
+        {/* <label
           htmlFor="resume-upload"
           className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 
              text-white px-4 py-2 rounded-lg shadow transition-all cursor-pointer"
@@ -151,18 +179,34 @@ export const ResumeCard = () => {
           accept=".docx"
           onChange={handleFileUpload}
           className="hidden"
-        />
+        /> */}
       </header>
       {/* Cards Layout */}
       {resumes.length === 0 ? (
-        <p className="text-gray-500">No resumes found.</p>
+        <div className="text-center py-8 text-gray-500">
+          <p className="mb-2 font-medium">No saved resumes yet</p>
+          <p className="text-sm mb-4">
+            Optimize a resume and click <span className="font-semibold">Save</span>
+            {" "} to view it here.
+          </p>
+          <button
+            onClick={() => setSelectedTab('Resume Optimizion')}
+            className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md"
+          >
+            Go to Resume Optimization
+          </button>
+        </div>
       ) : (
         resumes.map((resume) => (
-          <div key={resume.id} className="relative bg-white p-4 rounded-lg shadow w-full mb-4">
-
+          <div
+            key={resume.id}
+            className="relative bg-white p-4 rounded-lg shadow w-full mb-4"
+          >
             {/* Delete Button */}
             <button
-              onClick={() => setResumes(prev => prev.filter(r => r.id !== resume.id))}
+              onClick={() =>
+                setResumes((prev) => prev.filter((r) => r.id !== resume.id))
+              }
               className="absolute top-3 right-3 text-red-500 hover:text-red-700"
             >
               <Trash2 size={18} />
@@ -171,54 +215,66 @@ export const ResumeCard = () => {
             {/* Editable Resume Name */}
             <input
               type="text"
-              value={resume.name || `Resume ${resume.id}`}
+              value={resume.fileName || `Resume ${resume.id}`}
               onChange={(e) =>
-                setResumes(prev =>
-                  prev.map(r => r.id === resume.id ? { ...r, name: e.target.value } : r)
+                setResumes((prev) =>
+                  prev.map((r) =>
+                    r.id === resume.id ? { ...r, name: e.target.value } : r
+                  )
                 )
               }
               placeholder="Resume Name"
-              className="text-lg font-bold w-full focus:outline-none mb-2 border-b border-gray-300"
+              className="text-lg font-bold w-full focus:outline-none mb-1"
             />
 
-            {/* Preview Button */}
-            <button
-              onClick={() => setPreviewResume(resume)}
-              className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-md mb-3"
-            >
-              Preview
-            </button>
+            {/* Uploaded Date */}
+            <p className="text-xs text-gray-500 mb-3">
+              Uploaded on: {resume.uploadedAt ? new Date(resume.uploadedAt).toLocaleDateString() : "Unknown"}
+            </p>
 
             {/* Optional: brief text preview */}
-            <p className="text-gray-700 text-sm line-clamp-3">{resume.text}</p>
+            <p className="text-gray-700 text-sm line-clamp-3 mb-6">{resume.text}</p>
 
-            {/* Save Button */}
-            <button
-              onClick={() => {
-                fetch(`${BACKEND}/api/resume/save`, {
-                  credentials: "include",
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ resumes }),
-                })
-                  .then(res => {
-                    if (!res.ok) throw new Error("Failed to save resumes");
-                    showAlert("Resumes saved successfully!", "success");
-                  })
-                  .catch(err => {
-                    console.error(err);
-                    showAlert(err.message, "error");
-                  });
-              }}
-              className="absolute bottom-3 right-2 bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2 rounded-lg shadow-lg transition transform hover:scale-105"
-            >
-              Save
-            </button>
+            {/* Footer: Match Score (left) + Buttons (right) */}
+            <div className="flex items-center justify-between mt-4">
+              {/* Overall Match Score */}
+              <div className="flex flex-col w-1/2">
+                <div className="flex items-center gap-1">
+                  <ArrowUpRight size={14} className="text-green-600" />
+                  <span className="text-sm font-semibold text-gray-700">
+                    Match Score: {resume.matchScore ?? "N/A"}%
+                  </span>
+                </div>
+
+                {/* Progress Bar */}
+                <div className="w-1/2 bg-gray-200 rounded-full h-2 mt-1">
+                  <div
+                    className="bg-green-500 h-2 rounded-full transition-all"
+                    style={{ _id: `${resume.matchScore || 0}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* Preview + Download Buttons */}
+              <div className="flex space-x-2">
+                <button
+                  onClick={() => setPreviewResume(resume)}
+                  className="flex items-center gap-1 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-md"
+                >
+                  <Eye size={16} /> Preview
+                </button>
+
+                <button
+                  onClick={() => downloadResumePDF(resume)}
+                  className="flex items-center gap-1 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-md"
+                >
+                  <Download size={16} /> Download
+                </button>
+              </div>
+            </div>
           </div>
         ))
-
       )}
-
 
       {/* Output Modal */}
       {previewResume && (
@@ -226,9 +282,10 @@ export const ResumeCard = () => {
           isOpen={!!previewResume}
           onClose={() => setPreviewResume(null)}
           output={previewResume}
-          analysis={previewResume.analysis || null}          // optional, if you have it
+          analysis={previewResume.analysis || null} // optional
         />
       )}
+
 
       {/* Delete Confirmation Modal */}
       <MessageModal
