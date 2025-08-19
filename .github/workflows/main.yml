@@ -1,8 +1,8 @@
-name: Deploy master
+name: Deploy static-landing-page
 on:
   push:
     branches:
-      - master
+      - static-landing-page
 jobs:
   deploy:
     runs-on: ubuntu-latest
