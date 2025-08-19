@@ -15,11 +15,9 @@ services:
     container_name: frontend
     build:
       context: "./client"
-      dockerfile: Dockerfile.prod
+      dockerfile: Dockerfile
     image: hmohammed2/aielevatecv-frontend:1.0.2
     env_file:
-      - ./client/.env.production
-    ports: 
-      - "80:80"
+      - ./client/app/.env.production
     environment:
       - NODE_ENV=production
