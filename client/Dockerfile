@@ -1,17 +1,22 @@
-FROM node:23-alpine
-
+# Build React app
+FROM node:23-alpine AS builder
 WORKDIR /app/frontend
+COPY app/package*.json ./
+RUN npm install
+COPY app ./
+RUN npm run build
 
-COPY package*.json ./
+# Nginx to serve static files
+FROM nginx:stable-alpine
+COPY default.conf /etc/nginx/conf.d/default.conf
 
-RUN npm install --legacy-peer-deps
+# Copy static landing page
+COPY index.html /usr/share/nginx/html/index.html
+COPY js /usr/share/nginx/html/js
+COPY assets /usr/share/nginx/html/assets
 
-COPY . .
+# Copy React build
+COPY --from=builder /app/frontend/dist /usr/share/nginx/html/app
 
-EXPOSE 5173
-
-CMD ["npm", "run", "dev"]
-
-# Optional: Add health check for Docker
-HEALTHCHECK --interval=30s --timeout=30s --retries=3 \
-  CMD curl --silent --fail http://localhost:5173 || exit 1
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]

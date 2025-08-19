@@ -16,6 +16,8 @@ import LandingPage from "./pages/LandingPage.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import GlobalXpToast from "./components/GlobalXpToast.jsx";
 import Privacy from "./pages/Privacy.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
 
 export default function App() {
   const { showAlert } = useAlert(); // Example alert system
@@ -44,6 +46,8 @@ export default function App() {
         <Route path="/payment-success" element={<PaymentConfirmation />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/login" element={<LoginPage />} />
       </Routes>
       <GlobalXpToast />
       <Footer />

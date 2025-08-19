@@ -31,7 +31,7 @@ const Footer = () => {
         <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Logo & Description */}
           <div className="md:px-8">
-            <img src={`/logo.webp`} alt="Logo" className="w-32 h-auto mb-4 rounded-lg" />
+            <img src={`/app/logo.webp`} alt="Logo" className="w-32 h-auto mb-4 rounded-lg" />
           </div>
 
           {/* Navigation Links */}

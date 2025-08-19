@@ -273,16 +273,13 @@ export default function RegisterModal({ isOpen, onClose }) {
               ))}
             </ul>
           </div>
-
-          <div className="flex justify-end">
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 sm:px-6 sm:py-3 text-sm sm:text-base bg-indigo-700 text-white rounded-lg font-semibold shadow hover:bg-indigo-800 transition disabled:opacity-50"
+              className="w-full px-4 py-2 sm:px-6 sm:py-3 text-sm sm:text-base bg-indigo-700 text-white rounded-lg font-semibold shadow hover:bg-indigo-800 transition disabled:opacity-50"
             >
               {isSubmitting ? 'Creating...' : 'Register'}
             </button>
-          </div>
         </form>
       </div>
     </div>

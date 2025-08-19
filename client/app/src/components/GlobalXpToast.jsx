@@ -47,7 +47,7 @@ export default function GlobalXpToast({ duration = 2500, right = 16, bottom = 16
       role="status"
       aria-live="polite"
       onClick={() => setToast(null)}
-      className="fixed z-50 rounded-xl shadow-lg ring-1 ring-black/10 bg-white text-gray-800 px-3 py-6 text-xs animate-[fadein_.15s_ease-out]"
+      className="fixed z-50 rounded-xl shadow-lg ring-1 ring-black/10 bg-white text-gray-800 px-4 py-6 text-xs animate-[fadein_.15s_ease-out]"
       style={{
         right,
         // Respect iOS safe-area.

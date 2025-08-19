@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import RegisterModal from '../components/RegisterModal.jsx'
+import { Link } from 'react-router-dom'
 
 // High‑converting, gamified landing page for a bootstrapped AI resume + cover letter tool
 // - Clear benefit‑driven copy
@@ -36,20 +37,19 @@ export default function LandingPage() {
                         while our AI turns job descriptions into role‑specific, ATS‑friendly bullets and matching cover letters.
                     </p>
                     <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+
+                        <Link
+                            to="/demo"
+                            className="rounded-xl bg-emerald-500 text-white font-semibold px-6 py-3 shadow hover:bg-emerald-600 transition"
+                        >
+                            Try Free Demo
+                        </Link>
                         <button
                             onClick={openRegister}
                             className="rounded-xl bg-white text-indigo-700 font-semibold px-6 py-3 shadow hover:bg-gray-100"
                         >
                             Start free
                         </button>
-
-                        <a
-                            href="/demo"
-                            className="rounded-xl bg-emerald-500 text-white font-semibold px-6 py-3 shadow hover:bg-emerald-600 transition"
-                        >
-                            Try Free Demo
-                        </a>
-
                         <a
                             href="#how"
                             className="rounded-xl bg-white/10 text-white font-semibold px-6 py-3 ring-1 ring-white/30 hover:bg-white/15"

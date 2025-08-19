@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useAlert } from '../contexts/AlertContext'
-import { DownloadCloud, FileArchive, FileText, UploadCloud, Wand2 } from 'lucide-react'
+import { FileText, UploadCloud, Wand2 } from 'lucide-react'
 import { useGamification, initBaselineIfNeeded, rewardAfterOptimization } from '../contexts/GamificationContext'
 import OutputModal from './OutputModal.jsx'
 
@@ -33,10 +33,6 @@ function highlightNewKeywords(text, keywords) {
 
 function Spinner() {
     return <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-}
-
-function SmallSpinner() {
-    return <div className="w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin" />
 }
 
 export default function Optimizer() {

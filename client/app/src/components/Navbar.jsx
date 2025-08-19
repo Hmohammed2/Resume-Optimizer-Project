@@ -1,14 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import LoginModal from "./LoginModal";
-import RegisterModal from "./RegisterModal";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -38,14 +34,9 @@ export default function Navbar() {
 
   return (
     <>
-      <LoginModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
-      <RegisterModal
-        isOpen={isRegisterOpen}
-        onClose={() => setIsRegisterOpen(false)}
-      />
       <nav
         className={`fixed top-0 w-full z-40 transition-all duration-300 ${(scrolled || isDemoPage) && !menuOpen
-          ? "bg-white/80 backdrop-blur shadow text-gray-700"
+          ? "backdrop-blur shadow text-gray-700"
           : "bg-transparent text-white"
           }`}
       >
@@ -91,18 +82,18 @@ export default function Navbar() {
                 >
                   Pricing
                 </Link>
-                <button
-                  onClick={() => setIsLoginOpen(true)}
+                <Link
+                  to="/login"
                   className="hover:underline transition-colors duration-200"
                 >
                   Login
-                </button>
-                <button
-                  onClick={() => setIsRegisterOpen(true)}
+                </Link>
+                <Link
+                  to="/register"
                   className="text-sm px-3 py-2 rounded-md bg-indigo-600 text-white hover:bg-indigo-700 transition-colors duration-200"
                 >
                   Sign Up
-                </button>
+                </Link>
               </>
             </div>
 
@@ -160,32 +151,25 @@ export default function Navbar() {
                     Pricing
                   </Link>
 
-                  <button
-                    onClick={() => {
-                      setIsRegisterOpen(true);
-                      setMenuOpen(false);
-                    }}
+                  <Link
+                    to="/register"
+                    onClick={() => setMenuOpen(false)}
                     className="px-4 py-2 rounded-lg hover:bg-gray-100 transition text-left"
                   >
                     Register
-                  </button>
+                  </Link>
 
-                  <button
-                    onClick={() => {
-                      setIsLoginOpen(true);
-                      setMenuOpen(false);
-                    }}
+                  <Link
+                    to="/login"
+                    onClick={() => setMenuOpen(false)}
                     className="px-4 py-2 rounded-lg hover:bg-gray-100 transition text-left"
                   >
                     Login
-                  </button>
+                  </Link>
                 </nav>
               </div>
             </div>
           )}
-
-
-
           {/* Animation */}
           <style>{`
 @keyframes slideIn {

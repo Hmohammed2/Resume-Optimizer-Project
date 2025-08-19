@@ -53,7 +53,7 @@ function AppProviders({ children }) {
     <AuthProvider>
       <AlertProvider>
         <GamificationWithAlerts>
-          <BrowserRouter>{children}</BrowserRouter>
+          <BrowserRouter basename="/app">{children}</BrowserRouter>
         </GamificationWithAlerts>
       </AlertProvider>
     </AuthProvider>
