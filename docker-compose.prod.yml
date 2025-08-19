@@ -1,23 +1,18 @@
 services:
   backend:
     container_name: backend
-    build:
-      context: "./server"
-      dockerfile: Dockerfile.prod
-    ports: 
-      - "7777:7777"
     image: hmohammed2/aielevatecv-backend:1.0.1
     env_file:
       - ./server/.env.production
     environment:
       - NODE_ENV=production
+    restart: unless-stopped
+
   frontend:
     container_name: frontend
-    build:
-      context: "./client"
-      dockerfile: Dockerfile
     image: hmohammed2/aielevatecv-frontend:1.0.2
     env_file:
-      - ./client/app/.env.production
+      - ./client/.env.production
     environment:
       - NODE_ENV=production
+    restart: unless-stopped
