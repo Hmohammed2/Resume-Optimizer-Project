@@ -12,7 +12,7 @@ services:
     container_name: frontend
     image: hmohammed2/aielevatecv-frontend:1.0.2
     env_file:
-      - ./client/.env.production
+      - ./client/app/.env.production
     environment:
       - NODE_ENV=production
     restart: unless-stopped
