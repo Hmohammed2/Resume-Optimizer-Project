@@ -22,7 +22,7 @@ import LoginPage from "./pages/LoginPage.jsx";
 export default function App() {
   const { showAlert } = useAlert(); // Example alert system
   // Hide navbar if the user is in the chat page
-  const hideNavbar = location.pathname.startsWith("/dashboard")
+  const hideNavbar = location.pathname.startsWith("/app/dashboard")
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
