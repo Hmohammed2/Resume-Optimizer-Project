@@ -15,7 +15,11 @@ COPY index.html /usr/share/nginx/html/index.html
 COPY js /usr/share/nginx/html/js
 COPY assets /usr/share/nginx/html/assets
 
-# Copy React build
+# Copy sitemap + robots.txt to root (important for SEO)
+COPY sitemap.xml /usr/share/nginx/html/sitemap.xml
+COPY robots.txt /usr/share/nginx/html/robots.txt
+
+# Copy React build (served under /app)
 COPY --from=builder /app/frontend/dist /usr/share/nginx/html/app
 
 EXPOSE 80
