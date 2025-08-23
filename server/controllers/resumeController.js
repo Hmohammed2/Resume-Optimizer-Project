@@ -536,7 +536,7 @@ async function saveResume(req, res) {
 
     await resume.save();
 
-    res.status(200).json({ message: "Resume saved successfully", resumeId: resume._id });
+    res.status(200).json({ message: "Resume saved successfully", resumeId: resume._id});
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to save resume" });
@@ -577,9 +577,36 @@ async function getResumes(req, res) {
   }
 }
 
+async function deleteResume(req, res) {
+  try {
+    const userId = req.user.id; // assuming auth middleware sets req.user
+    const resumeId = req.params.id;
+
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    // Find and delete the resume owned by this user
+    const deleted = await Resume.findOneAndDelete({
+      _id: resumeId,
+      userId,
+    });
+
+    if (!deleted) {
+      return res.status(404).json({ message: "Resume not found or not authorized" });
+    }
+
+    logger.info(`User ${userId} deleted resume ${resumeId}`);
+    return res.json({ message: "Resume deleted successfully" });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Server error while deleting resume" });
+  }
+};
+
 
 
 module.exports = {
   createOptimization, extractKeywords,
-  improvementSuggestions, analyzeInitial, saveResume, getResumes
+  improvementSuggestions, analyzeInitial, saveResume, getResumes, deleteResume
 };

@@ -43,14 +43,14 @@ exports.createApplication = async (req, res) => {
 // @desc    Update application (only by owner)
 // @route   PUT /api/applications/:id
 exports.updateApplication = async (req, res) => {
-    logger.debug(`PUT /applications/${req.params.id} – start`);
     try {
         const userId = req.user.id;
+        logger.debug(`PUT /applications/${req.params.id} from user ${userId} – start`);
         if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
         // Find application by ID and userId
         const updated = await Application.findOneAndUpdate(
-            { _id: req.params.id, userId },
+            { _id: req.params.id, user_id: userId },
             req.body,
             { new: true }
         );

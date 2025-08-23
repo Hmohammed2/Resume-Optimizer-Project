@@ -17,13 +17,14 @@ services:
   frontend:
     container_name: frontend
     build:
-      context: "./client"
+      context: "./client/app"
       dockerfile: Dockerfile
     ports:
-      - "5173:80"
+      - "5173:5173"
     volumes:
-      - ./client:/app/frontend
+      - ./client/app:/app/frontend
       - /app/frontend/node_modules
+    command: npm run dev
   mongo:
     image: mongo:latest
     container_name: mongo-server

@@ -233,7 +233,7 @@ const ApplicationTracker = () => {
                                 <label className="text-sm font-medium">Status:</label>
                                 <select
                                     value={app.status}
-                                    onChange={(e) => updateStatus(app.id, e.target.value)}
+                                    onChange={(e) => updateStatus(app._id, e.target.value)}
                                     className={`border px-2 py-2 rounded-lg ${app.status === "Applied"
                                         ? "border-blue-400"
                                         : app.status === "Interview"

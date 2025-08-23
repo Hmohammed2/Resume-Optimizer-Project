@@ -17,7 +17,7 @@ router.use(authMiddleware)
 
 router.get("/", getApplications);
 router.post("/", createApplication);
-router.put("/:id", ensureSelfParam, updateApplication);
+router.put("/:id", updateApplication);
 router.delete("/:id", ensureSelfParam, deleteApplication);
 
 module.exports = router;

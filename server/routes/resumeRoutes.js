@@ -1,7 +1,7 @@
 const express = require('express');
 const rateLimit = require("express-rate-limit");
 const multer = require('multer');
-const { createOptimization, extractKeywords, improvementSuggestions, analyzeInitial, getResume, saveResume, getResumes } = require("../controllers/resumeController");
+const { createOptimization, extractKeywords, improvementSuggestions, analyzeInitial, saveResume, getResumes, deleteResume } = require("../controllers/resumeController");
 const { optionalAuth, authMiddleware, ensureSelfParam } = require('../middleware/authMiddleware');
 const { importResume, exportDocx,
     exportPdfResume, exportPdfCoverLetter } = require('../services/resumeExporter');
@@ -28,6 +28,7 @@ router.post("/export/pdfResume", limiter, exportPdfResume);
 router.post("/export/pdfCoverLetter", limiter, exportPdfCoverLetter);
 router.post("/export/docx", limiter, exportDocx);
 router.get("/", authMiddleware, getResumes);
+router.delete("/:id", authMiddleware, deleteResume)
 router.post("/save", authMiddleware, saveResume);
 
 module.exports = router
