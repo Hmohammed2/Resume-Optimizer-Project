@@ -4,6 +4,7 @@ import { useAlert } from "../components/contexts/AlertContext";
 import { DownloadCloud, FileArchive, FileText } from "lucide-react";
 import { useAuth } from "../components/contexts/AuthContext";
 import { useGamification, initBaselineIfNeeded, rewardAfterOptimization } from "../components/contexts/GamificationContext";
+import ReactMarkdown from 'react-markdown'
 
 function calculateMatchScore(resumeText, keywords) {
     const resumeLower = resumeText.toLowerCase();
@@ -588,16 +589,13 @@ export default function Optimizer() {
                     {analysis && !output && (
                         <div className="mt-4 p-3 bg-yellow-100 text-yellow-900 rounded">
                             <h3 className="font-semibold mb-2">Improvement Suggestions:</h3>
-                            {/* If suggestions are loading */}
                             {loadingSuggestions ? (
                                 <div className="flex items-center gap-2">
                                     <SmallSpinner /> <span>Generating suggestions...</span>
                                 </div>
                             ) : suggestions ? (
-                                // Show loaded suggestions
-                                <p>{suggestions}</p>
+                                <ReactMarkdown>{suggestions}</ReactMarkdown>  // <-- Markdown rendering
                             ) : (
-                                // Show "no suggestions" + extra button
                                 <>
                                     <p>No suggestions available yet.</p>
                                     <div className="mt-3 text-center">
@@ -613,7 +611,6 @@ export default function Optimizer() {
                             )}
                         </div>
                     )}
-
 
                     {analysis?.matchScore === 100 && (
                         <div className="mt-4 p-3 bg-green-100 text-green-800 rounded text-center">

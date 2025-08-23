@@ -43,7 +43,7 @@ export default function Dashboard() {
     const [selectedTab, setSelectedTab] = useState('Overview')
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
     const { user, logout, loading } = useAuth()
-    const { xpProgress, currentLevel, state } = useGamification()
+    const { xpProgress, currentLevel, levelName, levelIcon, state } = useGamification()
     const navigate = useNavigate()
 
     const isPro = (() => {
@@ -212,16 +212,24 @@ export default function Dashboard() {
                 {/* XP strip above the main header */}
                 <div className="mb-4">
                     <div className="bg-white border rounded-xl p-4">
-                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                            <div className="text-sm text-gray-600">
-                                Level {currentLevel}
-                                {state?.streak?.days ? ` • 🔥 ${state.streak.days}d` : ''}
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+
+                            {/* Level + Icon */}
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                                {levelIcon}
+                                <span>Level {currentLevel} – {levelName}</span>
                             </div>
 
-                            <div className="flex items-center gap-3">
+                            {/* Streak */}
+                            <div className="flex flex-col items-start sm:items-center text-sm text-gray-600">
+                                <span className="font-medium text-lg">🔥 Streak: {state.streak.days} day{state.streak.days > 1 ? 's' : ''}</span>
+                                <span className="text-xs text-gray-500">Keep optimizing your resumes daily!</span>
+                            </div>
+
+                            {/* XP bar */}
+                            <div className="flex flex-col items-end sm:items-center gap-1">
                                 <span className="text-[11px] text-gray-500">
-                                    {Number(xpProgress?.intoLevel ?? 0)} /{' '}
-                                    {Number((xpProgress?.intoLevel ?? 0) + (xpProgress?.toNext ?? 0))} XP
+                                    {Number(xpProgress?.intoLevel ?? 0)} / {Number((xpProgress?.intoLevel ?? 0) + (xpProgress?.toNext ?? 0))} XP
                                 </span>
                                 <XpBarRPG
                                     ratio={Number(xpProgress?.ratio ?? 0)}
@@ -232,9 +240,11 @@ export default function Dashboard() {
                                     compact
                                 />
                             </div>
+
                         </div>
                     </div>
                 </div>
+
 
                 <header className="bg-white border rounded-xl p-4 mb-4">
                     <h2 className="text-xl font-semibold">{selectedTab}</h2>

@@ -46,7 +46,7 @@ export default function Navbar() {
             {/* Logo */}
             <Link to="/">
               <img
-                src="logo.webp"
+                src="/app/logo.webp"
                 alt="Logo"
                 className={`w-44 h-auto cursor-pointer ${scrolled ? "brightness-100" : "brightness-200"
                   }`}

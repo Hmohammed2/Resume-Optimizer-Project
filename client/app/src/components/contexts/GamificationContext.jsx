@@ -30,6 +30,19 @@ function levelProgress(xp) {
     return { intoLevel, toNext: XP_PER_LEVEL - intoLevel, ratio: intoLevel / XP_PER_LEVEL };
 }
 
+const LEVELS = [
+    { level: 1, name: "Resume Rookie", icon: "🍼" },
+    { level: 2, name: "Job Seeker", icon: "📘" },
+    { level: 3, name: "CV Craftsman", icon: "✏️" },
+    { level: 4, name: "Experience Explorer", icon: "🧭" },
+    { level: 5, name: "Skill Sharpened", icon: "⚡" },
+    { level: 6, name: "Optimization Adept", icon: "🎯" },
+    { level: 7, name: "Matchmaker", icon: "❤️" },
+    { level: 8, name: "Resume Hero", icon: "🛡️" },
+    { level: 9, name: "Career Champion", icon: "🏆" },
+    { level: 10, name: "Grandmaster of CVs", icon: "🌟" },
+];
+
 const initialState = {
     xp: 0,
     level: 0,
@@ -51,7 +64,7 @@ function reducer(state, action) {
         case 'HYDRATE_FROM_CACHE':
             return { ...state, ...action.payload };
         case 'RESET':
-           return initialState;
+            return initialState;
         default:
             return state;
     }
@@ -159,6 +172,18 @@ export function GamificationProvider({ children, onAward, onBadge, userId }) {
     const recordActivity = async (activityType, meta = {}) => {
         try {
             const newState = await api('/activity', { method: 'POST', body: { activityType, meta } });
+            // After updating the streak, check for milestones
+            const updatedStreak = newState.streak
+
+            if (updatedStreak.days === 3) {
+                awardXp(10, { reason: '3-day streak' });
+            }
+            if (updatedStreak.days === 7) {
+                awardXp(50, { reason: '7-day streak' });
+            }
+            if (updatedStreak.days === 30) {
+                grantBadge(BADGES.CONSISTENCY_CHAMP.id);
+            }
             dispatch({ type: 'HYDRATE_FROM_SERVER', payload: newState });
         } catch (e) {
             console.error(e);
@@ -184,11 +209,15 @@ export function GamificationProvider({ children, onAward, onBadge, userId }) {
         }
     };
 
+    const levelInfo = LEVELS.find(l => l.level === (state.level || 0)) || { name: `Level ${state.level || 0}`, icon: "🎓" };
+
     const value = useMemo(() => ({
         state,
         xpProgress: levelProgress(state.xp || 0),
         currentLevel: state.level || 0,
         nextLevelAt: XP_PER_LEVEL * ((state.level || 0) + 1),
+        levelName: levelInfo.name,
+        levelIcon: levelInfo.icon,
         refresh,
         awardXp,
         grantBadge,
