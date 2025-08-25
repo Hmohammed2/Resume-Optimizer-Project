@@ -31,6 +31,7 @@ function levelProgress(xp) {
 }
 
 const LEVELS = [
+    { level: 0, name: "Beginner Optimizer", icon: "🍼" },
     { level: 1, name: "Resume Rookie", icon: "🍼" },
     { level: 2, name: "Job Seeker", icon: "📘" },
     { level: 3, name: "CV Craftsman", icon: "✏️" },

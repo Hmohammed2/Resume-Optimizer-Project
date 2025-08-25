@@ -12,7 +12,6 @@ export default function OutputModal({
     output,
     analysis,
     highlightNewKeywords = () => { }, // default to an empty function
-    onSaved
 }) {
     const [activeTab, setActiveTab] = useState("resume"); // "resume" | "coverLetter"
     const [isEditing, setIsEditing] = useState(false);
@@ -119,14 +118,6 @@ export default function OutputModal({
             const data = await response.json();
             if (!response.ok) throw new Error(data.error || "Failed to save resume");
 
-            const savedResume = {
-                id: data.resumeId,  // backend _id
-                fileName: filename,
-                ...editedOutput,
-            };
-
-            // Pass saved resume back to parent
-            onSaved?.(savedResume);
             showAlert("Resume saved successfully!");
 
         } catch (err) {

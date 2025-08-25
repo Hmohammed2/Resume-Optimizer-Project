@@ -16,7 +16,7 @@ const applicationSchema = new Schema(
         salary: { type: String },      // if fixed
         salaryMin: { type: String },   // if range
         salaryMax: { type: String },   // if range
-        resumeId: { type: String },
+        encryptedResume: { type: Buffer },
         status: {
             type: String,
             enum: ["Applied", "Interview", "Offer", "Rejected"],

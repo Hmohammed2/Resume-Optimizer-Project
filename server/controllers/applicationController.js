@@ -1,12 +1,12 @@
 const Application = require("../model/Application");
 const logger = require("../logger");
+const { encryptResume, decryptResume } = require("../utils/Encryption")
 
 // @desc    Get all applications for the logged-in user
 // @route   GET /api/applications
 exports.getApplications = async (req, res) => {
     logger.debug("GET /applications – start");
     try {
-        // Ensure userId exists
         const userId = req.user.id;
         if (!userId) {
             return res.status(401).json({ message: "Unauthorized" });
@@ -14,13 +14,32 @@ exports.getApplications = async (req, res) => {
 
         // Fetch only applications for this user
         const apps = await Application.find({ user_id: userId });
+
+        // Decrypt resume for each app
+        const appsWithResume = apps.map(app => {
+            let resumeData = null;
+            if (app.encryptedResume) {
+                try {
+                    const decryptedBuffer = decryptResume(app.encryptedResume);
+                    resumeData = JSON.parse(decryptedBuffer.toString());
+                } catch (err) {
+                    logger.warn(`Failed to decrypt resume for app ${app._id}: ${err.message}`);
+                }
+            }
+            return {
+                ...app.toObject(),
+                resumeData, // attach decrypted resume
+            };
+        });
+
         logger.info(`GET /applications – success; count=${apps.length}`);
-        res.json(apps);
+        res.status(200).json(appsWithResume);
     } catch (err) {
         logger.error(`GET /applications – error: ${err.message}`);
         res.status(500).json({ message: "Failed to fetch applications" });
     }
 };
+
 
 // @desc    Create new application for logged-in user
 // @route   POST /api/applications
@@ -30,8 +49,13 @@ exports.createApplication = async (req, res) => {
         const userId = req.user.id;
         if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
+        const buffer = Buffer.from(JSON.stringify(req.body.resumeText));
+        // Encrypt the buffer
+        const encryptedBuffer = encryptResume(buffer);
+        // Generate a unique filename (optional)
+
         // Attach userId to the new application
-        const newApp = new Application({ ...req.body, user_id: userId });
+        const newApp = new Application({ user_id: userId, encryptedResume: encryptedBuffer, ...req.body });
         await newApp.save();
         logger.info(`POST /applications – created; id=${newApp._id}`);
         res.status(201).json(newApp);
@@ -77,7 +101,7 @@ exports.deleteApplication = async (req, res) => {
         if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
         // Delete only if the application belongs to the user
-        const deleted = await Application.findOneAndDelete({ _id: req.params.id, userId });
+        const deleted = await Application.findOneAndDelete({ _id: req.params.id, user_id: userId });
 
         if (!deleted) {
             logger.warn(`DELETE /applications/${req.params.id} – not found or unauthorized`);

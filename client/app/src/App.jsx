@@ -18,8 +18,11 @@ import GlobalXpToast from "./components/GlobalXpToast.jsx";
 import Privacy from "./pages/Privacy.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import { useAuth } from "./components/contexts/AuthContext.jsx";
 
 export default function App() {
+  const { user } = useAuth(); // Example auth context
   const { showAlert } = useAlert(); // Example alert system
   // Hide navbar if the user is in the chat page
   const hideNavbar = location.pathname.startsWith("/app/dashboard")
@@ -36,10 +39,8 @@ export default function App() {
       {!hideNavbar && <Navbar />}
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/demo" element={<Optimizer />} />
         <Route path="/pricing" element={<Pricing />} />
-        <Route path="/profile" element={<Settings />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/register-success" element={<RegisterSuccess />} />
         <Route path="/change-password/:resetToken" element={<ChangePasswordPage />} />
@@ -48,6 +49,9 @@ export default function App() {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route element={<ProtectedRoute user={user} />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+        </Route>
       </Routes>
       <GlobalXpToast />
       <Footer />

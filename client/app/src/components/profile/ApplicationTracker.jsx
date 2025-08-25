@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Plus, CalendarDays, MapPin, Trash2 } from "lucide-react";
+import { Plus, CalendarDays, MapPin, Trash2, FileText } from "lucide-react";
 import ApplicationFormModal from "./ApplicationFormModal";
 import MessageModal from "../MessageModal.jsx";
+import { useAlert } from "../contexts/AlertContext.jsx";
 
 const BACKEND = import.meta.env.VITE_BACKEND_URL
 
@@ -18,12 +19,14 @@ const ApplicationTracker = () => {
         salary: "", // for fixed
         salaryMin: "", // for range
         salaryMax: "", // for range
-        resumeId: "",
+        resume: "",
     });
     const [showForm, setShowForm] = useState(false);
     const [filter, setFilter] = useState("All");
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
     const [appToDelete, setAppToDelete] = useState(null);
+    const [error, setError] = useState(null)
+    const { showAlert } = useAlert()
 
     const statuses = ["Applied", "Interview", "Offer", "Rejected"];
     const filterOptions = ["All", ...statuses];
@@ -67,7 +70,7 @@ const ApplicationTracker = () => {
                 location: "",
                 salary: "",
                 status: "Applied",
-                resumeId: "",
+                resume: "",
             });
             setShowForm(false);
         } catch (err) {
@@ -111,6 +114,36 @@ const ApplicationTracker = () => {
             console.error(err);
         }
     };
+
+    const downloadDOCX = async (resumeText) => {
+        setError(null);
+        try {
+            const res = await fetch(`${BACKEND}/api/resume/export/docx`, {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text: resumeText }),
+            });
+
+            if (!res.ok) {
+                const err = await res.text();
+                throw new Error(err || "DOCX export failed");
+            }
+
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "resume.docx";
+            a.click();
+            URL.revokeObjectURL(url);
+        } catch (err) {
+            console.error(err);
+            showAlert(err.message, "error");
+            setError(err.message);
+        }
+    };
+
 
     const filteredApps =
         filter === "All"
@@ -176,7 +209,6 @@ const ApplicationTracker = () => {
                             key={app._id}
                             className="relative bg-white p-4 rounded-lg shadow hover:shadow-lg transition-shadow w-full"
                         >
-
                             {/* Delete Button */}
                             <button
                                 onClick={() => {
@@ -193,6 +225,7 @@ const ApplicationTracker = () => {
                             <div className="flex justify-between items-center">
                                 <h3 className="text-lg font-bold">{app.role}</h3>
                             </div>
+
                             {/* Company, Date, Location */}
                             <div className="flex flex-wrap gap-4 text-sm text-gray-600 mt-1">
                                 <div className="flex items-center gap-1">
@@ -209,22 +242,37 @@ const ApplicationTracker = () => {
                                 </div>
                             </div>
 
-                            {/* Salary moved to bottom left */}
-                            <div className="mt-3 text-green-600 font-semibold">
-                                {app.salaryType === "fixed"
-                                    ? `£${app.salary}`
-                                    : `£${app.salaryMin}k - £${app.salaryMax}k`}
+                            {/* Resume and Salary Flex Row */}
+                            <div className="mt-3 flex items-center gap-4">
+
+                                {/* Salary */}
+                                <div className="text-green-600 font-semibold text-sm sm:text-base">
+                                    {app.salaryType === "fixed"
+                                        ? `£${app.salary}k`
+                                        : `£${app.salaryMin}k - £${app.salaryMax}k`}
+                                </div>
+
+                                {/* Resume Info (removed download/preview) */}
+                                {app?.resumeData && (
+                                    <div className="text-sm text-gray-700 font-medium shadow-sm px-2 py-1 rounded bg-gray-50 flex items-center gap-2">
+                                        <FileText size={16} className="text-gray-500" />
+                                        Resume: Imported Resume
+                                    </div>
+                                )}
+
                             </div>
 
-                            {/* Collapsible Job Description */}
+                            {/* Collapsible Job Description with textbox layout */}
                             {app.description && (
-                                <details className="mt-3">
+                                <details className="mt-3 group">
                                     <summary className="cursor-pointer text-sm text-blue-600 hover:underline">
                                         View Job Description
                                     </summary>
-                                    <p className="mt-2 text-gray-700 text-sm whitespace-pre-line">
-                                        {app.description}
-                                    </p>
+                                    <div className="mt-2 p-3 border rounded-lg bg-gray-50 transition-all max-h-0 group-open:max-h-96 overflow-hidden">
+                                        <p className="text-gray-700 text-sm whitespace-pre-line">
+                                            {app.description}
+                                        </p>
+                                    </div>
                                 </details>
                             )}
 
@@ -252,6 +300,9 @@ const ApplicationTracker = () => {
                     ))
                 )}
             </div>
+
+
+
             {/* Delete Confirmation Modal */}
             <MessageModal
                 isOpen={deleteModalOpen}

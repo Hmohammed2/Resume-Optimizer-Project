@@ -5,6 +5,7 @@ import { DownloadCloud, FileArchive, FileText } from "lucide-react";
 import { useAuth } from "../components/contexts/AuthContext";
 import { useGamification, initBaselineIfNeeded, rewardAfterOptimization } from "../components/contexts/GamificationContext";
 import ReactMarkdown from 'react-markdown'
+import { motion } from "framer-motion";
 
 function calculateMatchScore(resumeText, keywords) {
     const resumeLower = resumeText.toLowerCase();
@@ -423,7 +424,7 @@ export default function Optimizer() {
     return (
         <>
             <div className="min-h-screen px-4 py-8 text-gray-900 transition-colors shadow-2xl mt-20">
-                <div className="max-w-4xl mx-auto space-y-6">
+                <div className="max-w-5xl mx-auto space-y-10">
                     {error && (
                         <div className="flex flex-col items-center space-y-3">
                             {/* Error message with red background */}
@@ -450,11 +451,15 @@ export default function Optimizer() {
                             )}
                         </div>
                     )}
-
                     {/* Import DOCX */}
-                    <div className="text-center">
-                        <label className="cursor-pointer inline-flex items-center transition gap-2 px-4 py-4 bg-red-500 hover:bg-red-800 rounded-lg text-white border-2">
-                            <FileText size={18} /> Import Resume .docx
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="flex flex-col sm:flex-row justify-center gap-4"
+                    >
+                        {/* Import Button */}
+                        <label className="cursor-pointer inline-flex items-center justify-center gap-3 px-6 py-3 bg-gradient-to-r from-red-500 to-red-700 hover:from-red-600 hover:to-red-800 text-white rounded-xl shadow-lg transition">
+                            <FileText size={20} /> Import Resume (.docx)
                             <input
                                 type="file"
                                 accept=".docx"
@@ -462,14 +467,33 @@ export default function Optimizer() {
                                 className="hidden"
                             />
                         </label>
-                    </div>
 
-                    {/* Inputs */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                            <label className="block font-semibold mb-1">Your Resume</label>
+
+                        {/* Action Button */}
+                        {(!analysis || output) && (
+                            <button
+                                onClick={handleExtractKeywords}
+                                disabled={loading}
+                                className="px-6 py-3 bg-gradient-to-r from-green-500 to-green-700 text-white font-semibold rounded-xl shadow hover:from-green-600 hover:to-green-800 transition disabled:opacity-50"
+                            >
+                                {loading ? "Analyzing..." : "Analyze Job Description"}
+                            </button>
+                        )}
+                    </motion.div>
+
+                    {/* Inputs Section */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.1 }}
+                        className="grid grid-cols-1 md:grid-cols-2 gap-6"
+                    >
+                        <div className="bg-white p-5 rounded-2xl shadow-md">
+                            <label className="block font-semibold mb-2 text-gray-700">
+                                Your Resume
+                            </label>
                             <textarea
-                                className="w-full p-3 border rounded-lg shadow-sm bg-white text-sm h-48 sm:h-52 resize-none"
+                                className="w-full p-3 border border-gray-200 rounded-lg shadow-sm bg-gray-50 text-sm h-52 resize-none focus:ring-2 focus:ring-blue-500"
                                 placeholder="Paste your resume here..."
                                 value={resume}
                                 onChange={(e) => setResume(e.target.value)}
@@ -477,16 +501,15 @@ export default function Optimizer() {
                             <p className="text-xs text-gray-400 mt-1">
                                 {resume.length}/4000 characters
                             </p>
-                            <br />
-                            <p className="text-xs text-gray-500 mt-1">
-                                * For best results, ensure your resume input is below <strong>4000 characters and job description below <strong> 2500 characters</strong></strong>.
-                            </p>
                         </div>
 
-                        <div>
-                            <label className="block font-semibold mb-1">Job Description</label>
+
+                        <div className="bg-white p-5 rounded-2xl shadow-md">
+                            <label className="block font-semibold mb-2 text-gray-700">
+                                Job Description
+                            </label>
                             <textarea
-                                className="w-full p-3 border rounded-lg shadow-sm bg-white text-sm h-48 sm:h-52 resize-none"
+                                className="w-full p-3 border border-gray-200 rounded-lg shadow-sm bg-gray-50 text-sm h-52 resize-none focus:ring-2 focus:ring-blue-500"
                                 placeholder="Paste the job description here..."
                                 value={jobDescription}
                                 onChange={(e) => setJobDescription(e.target.value)}
@@ -495,20 +518,14 @@ export default function Optimizer() {
                                 {jobDescription.length}/2500 characters
                             </p>
                         </div>
-                    </div>
-                    {(!analysis || output) && (
-                        <div className="text-center mt-4">
-                            <button
-                                onClick={handleExtractKeywords}
-                                disabled={loading}
-                                className="px-4 py-2 sm:px-6 sm:py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 disabled:opacity-50"
-                            >
-                                {loading ? "Analyzing..." : "Analyze Job Description"}
-                            </button>
-                        </div>
-                    )}
+                    </motion.div>
+
                     {analysis && (
-                        <div className="mt-6 bg-white p-4 rounded-lg shadow">
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="bg-white p-6 rounded-2xl shadow-lg"
+                        >
                             <h2 className="text-xl font-bold mb-4">Resume-Job Match Analysis</h2>
 
                             {/* AI/ATS Score */}
@@ -571,19 +588,21 @@ export default function Optimizer() {
                                 )}
 
                             {/* Top Keywords */}
-                            <h3 className="font-semibold mt-6">Top Keywords:</h3>
-                            <div className="flex flex-wrap gap-2 mt-2">
+                            <h3 className="font-semibold mt-6 text-gray-700">Top Keywords</h3>
+                            <div className="flex flex-wrap gap-2 mt-3">
                                 {analysis.topKeywords.map((k) => (
                                     <span
                                         key={k}
-                                        className={`px-3 py-1 text-sm rounded-full 
-                    ${analysis.keywordsFound.includes(k) ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}
+                                        className={`px-3 py-1 text-sm rounded-full shadow-sm ${analysis.keywordsFound.includes(k)
+                                            ? "bg-green-100 text-green-700"
+                                            : "bg-red-100 text-red-700"
+                                            }`}
                                     >
-                                        {k} {analysis.keywordsFound.includes(k) ? "✓" : "✗"}
+                                        {k}
                                     </span>
                                 ))}
                             </div>
-                        </div>
+                        </motion.div>
                     )}
 
                     {analysis && !output && (

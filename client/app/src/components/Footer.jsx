@@ -15,7 +15,7 @@ const Footer = () => {
 
   const loggedInLinks = [
     { to: '/', label: 'Home' },
-    { to: '/profile', label: 'My Profile' },
+    { to: '/dashboard', label: 'Dashboard' },
     { to: '#', label: 'Logout', onClick: () => { logout(); navigate('/'); } },
   ];
 

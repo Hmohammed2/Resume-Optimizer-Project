@@ -5,27 +5,21 @@ import {
     LayoutDashboard,
     Gauge,
     Trophy,
-    Shield,
-    CreditCard,
-    HelpCircle,
     LogOut,
     Menu,
     ListTodo,
     FileText,
+    Settings2,
 } from 'lucide-react'
-
-// NOTE: adjust these import paths to wherever you saved the extracted components
-import BillingCard from '../components/profile/BillingCard'
-import SecurityCard from '../components/profile/SecurityCard'
 import Optimizer from '../components/profile/Optimizer'
 import Achievements from '../components/profile/Achievements'
 import OverviewStats from '../components/profile/OverviewStats'
 import XpBarRPG from '../components/XpBarRPG'
 import { useGamification } from '../components/contexts/GamificationContext'
 import { Avatar } from '../utils/Avatar'
-import SupportCard from '../components/profile/SupportCard'
 import { ResumeCard } from '../components/profile/ResumeCard.jsx'
 import ApplicationTracker from '../components/profile/ApplicationTracker.jsx'
+import Settings from './Settings.jsx'
 
 const TABS = [
     { key: 'Overview', icon: LayoutDashboard },
@@ -33,9 +27,7 @@ const TABS = [
     { key: 'Resume Optimizion', icon: Gauge },
     { key: 'Application Tracker', icon: ListTodo },
     { key: 'Achievements & Progress', icon: Trophy },
-    { key: 'Security', icon: Shield },
-    { key: 'Billing', icon: CreditCard },
-    { key: 'Support', icon: HelpCircle },
+    { key: 'Settings', icon: Settings2 },
     { key: 'Logout', icon: LogOut },
 ]
 
@@ -97,12 +89,8 @@ export default function Dashboard() {
                 return <ApplicationTracker />
             case 'Achievements & Progress':
                 return <Achievements />
-            case 'Security':
-                return <SecurityCard />
-            case 'Billing':
-                return <BillingCard />
-            case 'Support':
-                return <SupportCard />
+            case 'Settings':
+                return <Settings/>
             default:
                 return null
         }

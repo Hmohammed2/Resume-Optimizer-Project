@@ -526,15 +526,13 @@ async function saveResume(req, res) {
     // Encrypt the buffer
     const encryptedBuffer = encryptResume(buffer);
     // Generate a unique filename (optional)
-    const DefaultfileName = `resume_${Date.now()}.enc`;
-    // Save to MongoDB
-    const resume = new Resume({
-      userId,
-      fileName: fileName || DefaultfileName,
-      encryptedData: encryptedBuffer,
-    });
-
-    await resume.save();
+    const DefaultfileName = fileName || `resume_${Date.now()}.enc`;
+    // Upsert: find by userId + fileName, create if it doesn't exist
+    const resume = await Resume.findOneAndUpdate(
+      { userId, fileName: DefaultfileName },
+      { encryptedData: encryptedBuffer },
+      { upsert: true, new: true } // create if not found, return updated/new doc
+    );
 
     res.status(200).json({ message: "Resume saved successfully", resumeId: resume._id});
   } catch (err) {
@@ -560,7 +558,7 @@ async function getResumes(req, res) {
         const decryptedBuffer = decryptResume(resume.encryptedData);
         const resumeData = JSON.parse(decryptedBuffer.toString());
         return {
-          id: resume._id,
+          id: resume._id.toString(), // <-- unique key for React
           fileName: resume.fileName,
           ...resumeData,
         };

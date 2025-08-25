@@ -24,6 +24,10 @@ export const ResumeCard = ({ setSelectedTab }) => {
       setError(null);
       try {
         const res = await fetch(`${BACKEND}/api/resume`, {
+          headers: {
+            "Content-Type": "application/json",
+          },
+          method: "GET",
           credentials: "include",
         });
         if (!res.ok) {
@@ -32,7 +36,7 @@ export const ResumeCard = ({ setSelectedTab }) => {
         }
         const data = await res.json();
         // Assuming data is an array of resumes
-        setResumes(data.resumes || []); // <-- use data.resumes, not data
+        setResumes(data.resumes); // <-- use data.resumes, not data
       } catch (err) {
         console.error(err);
         setError(err.message);
@@ -149,7 +153,7 @@ export const ResumeCard = ({ setSelectedTab }) => {
             </button>
 
             {/* Resume Name */}
-            <p className="text-lg font-bold w-full focus:outline-none mb-1"/> {resume.fileName || `Resume ${resume.id}`}<p />
+            <p className="text-lg font-bold w-full focus:outline-none mb-1" /> {resume.fileName || `Resume ${resume.id}`}<p />
             {/* Uploaded Date */}
             < p className="text-xs text-gray-500 mb-3" >
               Uploaded on: {resume.uploadedAt ? new Date(resume.uploadedAt).toLocaleDateString() : "Unknown"}

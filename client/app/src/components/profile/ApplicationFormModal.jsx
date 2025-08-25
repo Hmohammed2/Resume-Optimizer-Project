@@ -1,3 +1,7 @@
+import { useState } from "react";
+import { useAlert } from "../contexts/AlertContext.jsx";
+
+const BACKEND = import.meta.env.VITE_BACKEND_URL
 
 const ApplicationFormModal = ({
     form,
@@ -6,6 +10,65 @@ const ApplicationFormModal = ({
     onClose,
     onSave,
 }) => {
+
+    const [error, setError] = useState(null)
+    const { showAlert } = useAlert()
+    const [loading, setLoading] = useState(false)
+    const [resumeText, setResumeText] = useState("");
+
+    // 1) Upload .docx and parse into text
+    const handleFileUpload = async (e) => {
+        setError(null);
+        const file = e.target.files[0];
+        if (!file) return;
+
+        if (file.type !== "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
+            showAlert("Invalid file type. Please upload a .docx file.", "error");
+            setError("Invalid file type. Please upload a .docx file.");
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            showAlert("File too large. Please upload <5MB.", "error");
+            setError("File too large. Please upload <5MB.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("resume", file);
+
+        try {
+            setLoading(true);
+            const res = await fetch(`${BACKEND}/api/resume/import`, {
+                method: "POST",
+                body: formData,
+                credentials: "include",
+            });
+
+            if (!res.ok) {
+                const err = await res.json();
+                throw new Error(err.error || "Upload failed");
+            }
+
+            const { text } = await res.json();
+
+            if (text.length < 100) {
+                throw new Error("The uploaded file doesn't seem to contain a valid resume.");
+            }
+
+            // Store into state and form
+            setResumeText(text);
+            setForm({ ...form, resumeText: text });
+
+            showAlert("Resume imported successfully!", "success");
+        } catch (err) {
+            console.error(err);
+            showAlert(`${err.message}`, "error");
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const resumes = [
         { id: "1", name: "General Resume" },
@@ -110,20 +173,30 @@ const ApplicationFormModal = ({
 
                 {/* Resume Selector */}
                 <div className="flex flex-col gap-2">
-                    <label className="text-sm font-medium">Attach Resume</label>
-                    <select
-                        name="resumeId"
-                        value={form.resumeId}
-                        onChange={handleChange}
-                        className="border p-2 rounded"
+                    <label className="text-sm font-medium">Import Resume (.docx)</label>
+
+                    <input
+                        type="file"
+                        accept=".docx"
+                        onChange={handleFileUpload}
+                        className="hidden"
+                        id="resume-upload"
+                    />
+
+                    <label
+                        htmlFor="resume-upload"
+                        className="cursor-pointer bg-blue-500 text-white px-3 py-2 rounded-lg text-center hover:bg-blue-600"
                     >
-                        <option value="">Select Resume</option>
-                        {resumes.map((resume) => (
-                            <option key={resume.id} value={resume.id}>
-                                {resume.name}
-                            </option>
-                        ))}
-                    </select>
+                        {loading ? "Uploading..." : "Upload Resume"}
+                    </label>
+
+                    {resumeText && (
+                        <textarea
+                            value={resumeText}
+                            readOnly
+                            className="border p-2 rounded min-h-[100px] text-sm bg-gray-50"
+                        />
+                    )}
                 </div>
 
                 <div className="flex flex-col gap-2">
