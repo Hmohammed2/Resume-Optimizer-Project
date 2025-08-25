@@ -193,7 +193,7 @@ class PaymentFacade {
     try {
       const user = await User.findById(sub.user_id);
       if (user && user.email) {
-        await sendEmails({ email: user.email }, PAYMENT_FAILED_TEMPLATE, "info@talibah.co.uk")
+        await sendEmails({ email: user.email }, PAYMENT_FAILED_TEMPLATE, "no-reply@aielevatecv.com")
         logger.info(`Sent payment-failure email to ${user.email}`);
       }
     } catch (err) {
@@ -209,6 +209,8 @@ class PaymentFacade {
       await sub.save();
       logger.info(`Subscription ${subscription.id} marked as inactive`);
     }
+    // 🔽 Downgrade the user to free plan
+    await this.downgradeToFreePlan(sub.user_id);
   }
 
   static async updateSubscriptionFromStripe(subscription) {
@@ -243,6 +245,17 @@ class PaymentFacade {
   }
 
   static async downgradeToFreePlan(userId) {
+    const existingFree = await Subscription.findOne({
+      user_id: userId,
+      subscription_type: "free",
+      status_type: "active",
+    });
+
+    if (existingFree) {
+      logger.info("User already on free plan, skipping creation.");
+      return existingFree;
+    }
+
     const newFreeSubscription = new Subscription({
       user_id: userId,
       customer_id: `free-${Date.now()}`,
