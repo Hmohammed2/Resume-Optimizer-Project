@@ -5,14 +5,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Title and Meta Description (Critical for SEO) -->
-    <title>AiElevateCV – Gamified AI Resume Optimizer</title>
+    <title>Gamified ATS Resume Optimizer & AI Cover Letter Generator</title>
     <meta name="description"
-        content="Optimize your resume and cover letter with AI. Tailor your resume to any job description for better chances with ATS systems." />
-
-    <!-- Keywords (Optional for modern SEO but can still help slightly) -->
+        content="Boost your job applications with our ATS resume optimizer, ATS CV checker, and AI cover letter generator. Tailor resumes, unlock achievements, and beat ATS filters.">
     <meta name="keywords"
-        content="AI resume optimizer, resume builder, cover letter generator, ATS-friendly resume, job applications" />
-
+        content="ATS resume optimizer, ATS CV checker, AI cover letter generator, ATS resume, gamified resume tool">
     <!-- Open Graph for Social Sharing -->
     <meta property="og:title" content="AI Resume Optimizer – Tailor Your Resume for Any Job" />
     <meta property="og:description"
@@ -34,6 +31,36 @@
     <link rel="canonical" href="https://aielevatecv.com/" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script type="module" src="js/navbar.js"></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Gamified ATS Resume Optimizer & AI Cover Letter Generator",
+  "url": "https://aielevatecv.com",
+  "description": "Boost your job applications with our ATS resume optimizer, ATS CV checker, and AI cover letter generator. Tailor resumes, unlock achievements, and beat ATS filters.",
+  "applicationCategory": "Resume Builder",
+  "operatingSystem": "Web",
+  "softwareVersion": "1.0",
+  "offers": {
+    "@type": "Offer",
+    "price": "0.00",
+    "priceCurrency": "USD",
+    "url": "https://aielevatecv.com/app/demo",
+  },
+  "featureList": [
+    "ATS Resume Optimization",
+    "AI Cover Letter Generator",
+    "Gamified Progress Tracking",
+    "Daily Streaks, XP, and Badges"
+  ],
+  "screenshot": "https://aielevatecv.com/assets/logo.webp",
+  "author": {
+    "@type": "Organization",
+    "name": "AIElevateCV",
+    "url": "https://aielevatecv.com"
+  }
+}
+</script>
 </head>
 
 <body class="antialiased text-gray-900">
@@ -44,7 +71,7 @@
             <div class="flex justify-between items-center h-16">
                 <!-- Logo -->
                 <a href="/">
-                    <img src="assets/logo.webp" alt="Logo" id="navbar-logo"
+                    <img src="assets/logo.webp" alt="Logo" id="navbar-logo" loading="lazy"
                         class="w-44 h-auto cursor-pointer brightness-200" />
                 </a>
 
@@ -154,7 +181,7 @@
             </div>
         </div>
     </nav>
-    <!-- Hero -->
+    <!-- Hero Section -->
     <section class="relative pt-24 pb-16 bg-gradient-to-r from-indigo-700 to-cyan-400 text-white">
         <div class="absolute inset-0 opacity-10 pointer-events-none" aria-hidden="true">
             <div
@@ -162,59 +189,32 @@
             </div>
         </div>
         <div class="relative mx-auto max-w-6xl px-4 text-center">
-            <div
-                class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur">
-                <span class="inline-block h-2 w-2 rounded-full bg-emerald-300"></span>
-                New: Launched last week — early access
-            </div>
             <h1 class="mt-4 text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight">
-                Gamified AI Resume Optimizer & Cover Letters
+                Gamified ATS Resume Optimizer & ATS CV Checker
             </h1>
+
             <p class="mt-4 text-lg sm:text-xl max-w-3xl mx-auto">
-                Beat ATS filters and stay motivated. Earn XP for tailoring resumes, keep a streak, unlock badges—
-                while our AI turns job descriptions into role-specific, ATS-friendly bullets and matching cover letters.
+                Beat Applicant Tracking Systems with our AI-powered <strong>ATS resume optimizer</strong> and
+                <strong>ATS CV checker</strong>. Earn XP for tailoring resumes, maintain a streak, unlock badges, and
+                get role-specific, ATS-friendly bullets and matching cover letters.
             </p>
+
             <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-                <!-- Primary CTA -->
                 <a href="/app/demo" class="relative inline-block px-8 py-4 font-semibold text-white rounded-xl
             bg-gradient-to-r from-emerald-400 via-emerald-500 to-green-600
             bg-[length:200%_200%] animate-gradient shadow-xl
             transition-transform hover:scale-105">
                     Try Free Demo
                 </a>
-
-                <!-- Secondary CTA -->
                 <a href="/app/register" class="rounded-xl bg-white text-indigo-700 font-semibold px-8 py-4 shadow-lg
             hover:bg-gray-100 transition">
                     Start Free
                 </a>
-
-                <!-- Tertiary CTA -->
                 <a href="#how" class="rounded-xl bg-white/10 text-white font-semibold px-8 py-4 ring-1 ring-white/30
             hover:bg-white/15 transition">
                     See How It Works
                 </a>
             </div>
-
-            <style>
-                @keyframes gradient {
-                    0% {
-                        background-position: 0% 50%;
-                    }
-
-                    50% {
-                        background-position: 100% 50%;
-                    }
-
-                    100% {
-                        background-position: 0% 50%;
-                    }
-                }
-
-                .animate-gradient {
-                    animation: gradient 4s ease infinite;
-                }
-            </style>
 
             <p class="mt-3 text-xs opacity-90">No credit card required • Cancel anytime • Your first download is free
             </p>
@@ -237,38 +237,92 @@
         </div>
     </section>
 
-    <!-- How it works -->
+    <!-- How it Works Section -->
     <section id="how" class="py-12 border-t border-gray-100 bg-gray-50">
         <div class="mx-auto max-w-6xl px-4">
-            <h2 class="text-2xl sm:text-3xl font-bold text-center">How it works</h2>
+            <h2 class="text-2xl sm:text-3xl font-bold text-center">
+                How Our ATS Resume Optimizer & ATS CV Checker Works
+            </h2>
+
             <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div class="relative rounded-2xl bg-white border border-gray-200 p-6">
                     <div
                         class="absolute -top-3 left-6 h-7 w-7 rounded-full bg-gray-900 text-white grid place-items-center text-xs font-bold">
                         1</div>
-                    <h3 class="mt-2 font-semibold">Paste the job</h3>
-                    <p class="mt-2 text-sm text-gray-600">Drop in the job description or URL. We extract skills,
-                        keywords, and responsibilities.</p>
+                    <h3 class="mt-2 font-semibold">Paste the Job Description</h3>
+                    <p class="mt-2 text-sm text-gray-600">Drop in the job description or URL. We extract relevant
+                        skills, keywords, and responsibilities for your <strong>ATS CV</strong>.</p>
                 </div>
+
                 <div class="relative rounded-2xl bg-white border border-gray-200 p-6">
                     <div
                         class="absolute -top-3 left-6 h-7 w-7 rounded-full bg-gray-900 text-white grid place-items-center text-xs font-bold">
                         2</div>
-                    <h3 class="mt-2 font-semibold">Add your experience</h3>
-                    <p class="mt-2 text-sm text-gray-600">Paste your achievements. We rewrite bullets with metrics and
-                        match the role.</p>
+                    <h3 class="mt-2 font-semibold">Add Your Experience</h3>
+                    <p class="mt-2 text-sm text-gray-600">Paste your achievements. Our <strong>ATS resume
+                            optimizer</strong> rewrites bullets with metrics to match the role perfectly.</p>
                 </div>
+
                 <div class="relative rounded-2xl bg-white border border-gray-200 p-6">
                     <div
                         class="absolute -top-3 left-6 h-7 w-7 rounded-full bg-gray-900 text-white grid place-items-center text-xs font-bold">
                         3</div>
-                    <h3 class="mt-2 font-semibold">Get resume + cover letter</h3>
-                    <p class="mt-2 text-sm text-gray-600">Fine-tune, keep your streak, earn XP—then export PDF/DOCX and
-                        apply.</p>
+                    <h3 class="mt-2 font-semibold">Download Resume & Cover Letter</h3>
+                    <p class="mt-2 text-sm text-gray-600">Fine-tune, track your streak, earn XP, then export a polished
+                        PDF or DOCX ready to beat ATS filters.</p>
                 </div>
             </div>
         </div>
     </section>
+
+    <!-- Gamified Resume Tool Features Section -->
+    <section id="features" class="py-12 bg-white">
+        <div class="mx-auto max-w-6xl px-4 text-center">
+            <h2 class="text-2xl sm:text-3xl font-bold">What Our Gamified Resume Tool Does</h2>
+            <p class="mt-4 text-gray-600 max-w-3xl mx-auto">
+                Boost your job applications with our <strong>ATS resume</strong> builder and <strong>AI cover letter
+                    generator</strong>. Tailor each application, track your progress, and unlock achievements while
+                creating resumes and cover letters that get noticed.
+            </p>
+
+            <div class="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <div class="relative rounded-2xl bg-gray-50 border border-gray-200 p-6">
+                    <div class="text-3xl mb-4">📝</div>
+                    <h3 class="mt-2 font-semibold">ATS Resume Optimization</h3>
+                    <p class="mt-2 text-sm text-gray-600">
+                        Our tool transforms your resume into an <strong>ATS resume</strong> that passes filters and
+                        highlights the right skills and achievements.
+                    </p>
+                </div>
+                <div class="relative rounded-2xl bg-gray-50 border border-gray-200 p-6">
+                    <div class="text-3xl mb-4">🤖</div>
+                    <h3 class="mt-2 font-semibold">AI Cover Letter Generator</h3>
+                    <p class="mt-2 text-sm text-gray-600">
+                        Automatically create tailored cover letters with our <strong>AI cover letter generator</strong>
+                        that aligns perfectly with your <strong>ATS resume</strong>.
+                    </p>
+                </div>
+                <div class="relative rounded-2xl bg-gray-50 border border-gray-200 p-6">
+                    <div class="text-3xl mb-4">🎮</div>
+                    <h3 class="mt-2 font-semibold">Gamified Progress Tracking</h3>
+                    <p class="mt-2 text-sm text-gray-600">
+                        Earn XP, maintain streaks, and unlock badges as you customize resumes and cover letters—making
+                        job applications fun and productive.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-8">
+                <a href="/app/demo" class="inline-block px-8 py-4 font-semibold text-white rounded-xl
+                bg-gradient-to-r from-emerald-400 via-emerald-500 to-green-600
+                bg-[length:200%_200%] animate-gradient shadow-xl
+                transition-transform hover:scale-105">
+                    Try the AI Cover Letter Generator
+                </a>
+            </div>
+        </div>
+    </section>
+
 
     <!-- Product Mock -->
     <section class="py-12 bg-white">

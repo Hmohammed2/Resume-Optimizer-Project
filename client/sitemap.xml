@@ -4,7 +4,7 @@
 
   <!-- Landing page -->
   <url>
-    <loc>https://aielevatecv.com/app/</loc>
+    <loc>https://aielevatecv.com/</loc>
     <priority>1.0</priority>
   </url>
 
@@ -24,12 +24,6 @@
   <url>
     <loc>https://aielevatecv.com/app/pricing</loc>
     <priority>0.8</priority>
-  </url>
-
-  <!-- Profile / Settings -->
-  <url>
-    <loc>https://aielevatecv.com/app/profile</loc>
-    <priority>0.6</priority>
   </url>
 
   <!-- Forgot Password -->
